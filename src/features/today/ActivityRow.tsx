@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { db, upsertActivity } from "../../lib/db";
 import { formatNumber, parseNonNegative } from "../../lib/format";
 import type { Activity } from "../../lib/types";
@@ -8,7 +8,13 @@ import { NumberField } from "../../ui/NumberField";
 
 /** Die aktive Energie als Zeile im Zeitstrahl — an Ort und Stelle
  *  änderbar, ein Wert je Tag. */
-export function ActivityRow({ activity }: { activity: Activity }) {
+export function ActivityRow({
+  activity,
+  head,
+}: {
+  activity: Activity;
+  head: ReactNode;
+}) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(String(activity.kcal));
   const parsed = parseNonNegative(value);
@@ -30,28 +36,12 @@ export function ActivityRow({ activity }: { activity: Activity }) {
           setEditing((open) => !open);
         }}
       >
-        <span className="row-main">
-          <span className="row-title" style={{ display: "block" }}>
-            Aktive Energie
-          </span>
-          <span className="row-sub" style={{ display: "block" }}>
-            erhöht das Tagesbudget
-          </span>
-        </span>
+        {head}
         <span className="row-value">+{formatNumber(activity.kcal)} kcal</span>
         <span className="row-pencil" aria-hidden="true">
           <IconPencil size={16} />
         </span>
       </button>
-      <DeleteButton
-        label="Aktivität löschen"
-        onDelete={() =>
-          activity.id !== undefined
-            ? db.activities.delete(activity.id)
-            : undefined
-        }
-      />
-
       <div className="entry-editor" inert={!editing} aria-hidden={!editing}>
         <div className="entry-editor-clip">
           {editing && (
@@ -74,14 +64,24 @@ export function ActivityRow({ activity }: { activity: Activity }) {
                   onChange={setValue}
                 />
               </div>
-              <button
-                type="submit"
-                className="btn"
-                disabled={parsed === undefined}
-              >
-                <IconCheck size={17} />
-                Fertig
-              </button>
+              <div className="editor-actions">
+                <DeleteButton
+                  label="Aktivität löschen"
+                  onDelete={() =>
+                    activity.id !== undefined
+                      ? db.activities.delete(activity.id)
+                      : undefined
+                  }
+                />
+                <button
+                  type="submit"
+                  className="btn"
+                  disabled={parsed === undefined}
+                >
+                  <IconCheck size={17} />
+                  Fertig
+                </button>
+              </div>
             </form>
           )}
         </div>

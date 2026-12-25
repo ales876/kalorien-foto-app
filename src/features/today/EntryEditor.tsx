@@ -228,7 +228,7 @@ export function EntryEditor({
                       disabled={menu === "move" && m.id === meal}
                       onClick={() => applyTo({ meal: m.id })}
                     >
-                      <span className="meal-icon" style={{ color: m.color }}>
+                      <span className="tile tile-small" data-tone={m.tone}>
                         <Icon size={16} />
                       </span>
                       {m.label}

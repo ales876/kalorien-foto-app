@@ -7,21 +7,22 @@ import {
   type BodyMeasurement,
   type FoodEntry,
   type Meal,
+  type Tone,
 } from "../../lib/types";
 import { IconActivity, IconBody } from "../../ui/icons";
 import { MEAL_ICONS } from "../../ui/mealIcons";
 import { WeightRow } from "../weight/WeightRow";
 import { ActivityRow } from "./ActivityRow";
 import { EntryRow } from "./EntryRow";
-import { TimelineDot } from "./TimelineDot";
+import { StationHead } from "./StationHead";
 
 interface Node {
   key: string;
   /** Minuten seit Mitternacht — nur zum Sortieren. */
   minutes: number;
-  /** Uhrzeit zum Anzeigen, oder null wenn sie nichts über den Tag sagt. */
-  label: string | null;
-  color: string;
+  title: string;
+  tone: Tone;
+  hasEditing?: boolean;
   render: () => React.ReactNode;
 }
 
@@ -53,7 +54,8 @@ function timeOfDay(
 
 /** Der Tag als Zeitstrahl: alles, was erfasst wurde, in der Reihenfolge
  *  der Erfassung — Mahlzeiten mit ihren Einträgen, Gewicht, Aktivität.
- *  Links läuft eine Linie mit einem Punkt je Station. */
+ *  Jede Station ist eine Karte in ihrer Farbe, ein kurzer Strich
+ *  verbindet sie mit der nächsten. */
 export function DayTimeline({
   entries,
   activity,
@@ -83,23 +85,18 @@ export function DayTimeline({
     if (!first) continue;
     const MealIcon = MEAL_ICONS[meal.id];
     const hasEditing = sorted.some((entry) => entry.id === editingId);
+    const time = timed.find((item) => item.label !== null)?.label ?? null;
     nodes.push({
       key: `meal-${meal.id}`,
+      title: meal.label,
       minutes: first.minutes,
-      label: timed.find((item) => item.label !== null)?.label ?? null,
-      color: meal.color,
+      tone: meal.tone,
+      hasEditing,
       render: () => (
-        <section
-          className="card"
-          aria-label={meal.label}
-          data-has-editing={hasEditing}
-        >
+        <>
           <header className="meal-header">
-            <span className="meal-icon" style={{ color: meal.color }}>
-              <MealIcon size={18} />
-            </span>
-            <h2 className="meal-title">{meal.label}</h2>
-            <span className="meal-total">
+            <StationHead Icon={MealIcon} title={meal.label} time={time} />
+            <span className="station-value">
               {formatNumber(sumTotals(sorted).kcal)} kcal
             </span>
           </header>
@@ -111,52 +108,55 @@ export function DayTimeline({
               onToggle={onEdit}
             />
           ))}
-        </section>
+        </>
       ),
     });
   }
 
-  const weightKg = measurement?.weightKg;
-  if (measurement && weightKg !== undefined) {
+  if (measurement?.weightKg !== undefined) {
+    const { minutes, label } = timeOfDay(
+      measurement.date,
+      measurement.timestamp,
+      7 * 60,
+    );
     nodes.push({
       key: "weight",
-      ...timeOfDay(measurement.date, measurement.timestamp, 7 * 60),
-      color: "var(--action-weight)",
+      title: "Gewicht",
+      minutes,
+      tone: "rose",
       render: () => (
-        <section className="card" aria-label="Gewicht">
-          <header className="meal-header">
-            <span
-              className="meal-icon"
-              style={{ color: "var(--action-weight)" }}
-            >
-              <IconBody size={18} />
-            </span>
-            <h2 className="meal-title">Gewicht</h2>
-          </header>
-          <WeightRow measurement={measurement} label="Gewogen" />
-        </section>
+        <WeightRow
+          measurement={measurement}
+          label="Gewicht"
+          head={<StationHead Icon={IconBody} title="Gewicht" time={label} />}
+        />
       ),
     });
   }
 
   if (activity) {
+    const { minutes, label } = timeOfDay(
+      activity.date,
+      activity.timestamp,
+      21 * 60,
+    );
     nodes.push({
       key: "activity",
-      ...timeOfDay(activity.date, activity.timestamp, 21 * 60),
-      color: "var(--action-activity)",
+      title: "Aktivität",
+      minutes,
+      tone: "sky",
       render: () => (
-        <section className="card" aria-label="Aktivität">
-          <header className="meal-header">
-            <span
-              className="meal-icon"
-              style={{ color: "var(--action-activity)" }}
-            >
-              <IconActivity size={18} />
-            </span>
-            <h2 className="meal-title">Aktivität</h2>
-          </header>
-          <ActivityRow activity={activity} />
-        </section>
+        <ActivityRow
+          activity={activity}
+          head={
+            <StationHead
+              Icon={IconActivity}
+              title="Aktivität"
+              time={label}
+              note="erhöht das Budget"
+            />
+          }
+        />
       ),
     });
   }
@@ -166,12 +166,13 @@ export function DayTimeline({
   return (
     <ol className="timeline">
       {nodes.map((node) => (
-        <li className="tl-item" key={node.key}>
-          <span className="tl-marker">
-            <TimelineDot color={node.color} />
-            {node.label && <time className="tl-time">{node.label}</time>}
-          </span>
-          {node.render()}
+        <li
+          className="station"
+          key={node.key}
+          data-tone={node.tone}
+          data-has-editing={node.hasEditing}
+        >
+          <section aria-label={node.title}>{node.render()}</section>
         </li>
       ))}
     </ol>

@@ -1,10 +1,11 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSettings } from "../../hooks/useSettings";
-import { shiftDays, weekOf } from "../../lib/date";
+import { longDate, shiftDays, toDateKey, weekOf } from "../../lib/date";
 import { db } from "../../lib/db";
 import { groupByDate, sumTotals } from "../../lib/nutrition";
 import type { Activity, BodyMeasurement, FoodEntry } from "../../lib/types";
+import { MacroGoals } from "../../ui/MacroGoals";
 import { Notice } from "../../ui/Notice";
 import { DaySummary } from "./DaySummary";
 import { DayTimeline } from "./DayTimeline";
@@ -96,10 +97,11 @@ export function TodayScreen({
     undefined,
   );
   const activity = weekActivities.find((a) => a.date === dateKey);
-  const activityKcal = activity?.kcal;
 
   const byDate = groupByDate(weekEntries);
   const entries = byDate.get(dateKey) ?? [];
+  const totals = sumTotals(entries);
+  const isToday = dateKey === toDateKey();
   const goal = settings?.kcalGoal ?? 2000;
 
   const dayStats: DayStat[] = week.map((date) => {
@@ -123,25 +125,33 @@ export function TodayScreen({
       data-editing={editingId !== null}
       onClick={collapseIfOutside}
     >
-      <WeekStrip
-        days={dayStats}
-        selected={dateKey}
-        onSelect={selectDate}
-        onShiftWeek={(delta) => selectDate(shiftDays(dateKey, delta * 7))}
-      />
+      <header className="hero hero-today">
+        <h1 className="hero-title" data-long={!isToday} aria-live="polite">
+          {isToday ? "Heute" : longDate(dateKey)}
+        </h1>
+        <WeekStrip
+          days={dayStats}
+          selected={dateKey}
+          onSelect={selectDate}
+          onShiftWeek={(delta) => selectDate(shiftDays(dateKey, delta * 7))}
+        />
+        <DaySummary
+          kcal={totals.kcal}
+          goal={goal}
+          activityKcal={activity?.kcal}
+        />
+      </header>
 
       {hint && <Notice kind="success">{hint}</Notice>}
 
       <div className="day-content" key={dateKey} data-direction={direction}>
-        <DaySummary
-          totals={sumTotals(entries)}
-          goal={goal}
-          macroGoals={{
+        <MacroGoals
+          totals={totals}
+          goals={{
             protein: settings?.proteinGoal ?? 0,
             carbs: settings?.carbsGoal ?? 0,
             fat: settings?.fatGoal ?? 0,
           }}
-          activityKcal={activityKcal}
         />
 
         {entries.length === 0 &&

@@ -1,9 +1,8 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useSettings } from "../hooks/useSettings";
 import { toDateKey } from "../lib/date";
 import { withReloadOnFailure } from "../lib/lazyImport";
-import { applyPalette } from "../lib/palettes";
 import { AddSheet } from "../features/add/AddSheet";
 import { ImportRoute } from "../features/import/ImportRoute";
 import { MoreScreen } from "../features/settings/MoreScreen";
@@ -12,6 +11,7 @@ import { Loading } from "../ui/Loading";
 import { IconPlus } from "../ui/icons";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { TabBar } from "./TabBar";
+import { useAreaColor } from "./useAreaColor";
 
 // Recharts ist der größte Brocken im Bundle — erst laden, wenn die
 // Berichte wirklich geöffnet werden.
@@ -31,15 +31,7 @@ export function App() {
   // gerade angezeigt wird — nicht stur auf heute.
   const [dateKey, setDateKey] = useState(toDateKey);
 
-  useEffect(() => {
-    const palette = settings?.palette;
-    applyPalette(palette);
-    // Wechselt das System zwischen Hell und Dunkel, die Tönungen neu setzen.
-    const query = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => applyPalette(palette);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, [settings?.palette]);
+  useAreaColor(location.pathname);
 
   const closeAdd = useCallback(() => setAddOpen(false), []);
   const targetDate = location.pathname === "/heute" ? dateKey : toDateKey();

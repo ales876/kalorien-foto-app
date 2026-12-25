@@ -1,6 +1,7 @@
 // App-Icons ohne externe Abhaengigkeiten.
-// Motiv: der Kalorien-Fortschrittsring der App — teilgefuellt, mit
-// runden Enden, auf gelbem Grund.
+// Motiv: der Kalorien-Fortschrittsring der App als Umlaufbahn auf Minze,
+// am Ende der Bahn ein kleiner rosa Planet. Dieselben Masse stehen in
+// public/favicon.svg.
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
@@ -47,17 +48,20 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 /** Weiche Kante: Abstand zur Sollkante in Deckung umrechnen. */
 const cover = (d) => clamp01(0.5 - d);
 
-const GELB = [255, 230, 128]; // Vanille
-// Pastell-Flieder fuer den gefuellten Teil des Rings.
-const FLIEDER = [196, 167, 231];
-const PROGRESS = 0.72; // Anteil des gefuellten Rings
+const MINZE = [201, 238, 219];
+const SPUR = [255, 250, 240]; // Restbahn
+const FLIEDER = [176, 140, 240]; // gefuellter Teil, wie --progress
+const ROSA = [255, 159, 190]; // Planet
+const PROGRESS = 0.7; // Anteil des gefuellten Rings
 
 function render(size) {
   const rgba = Buffer.alloc(size * size * 4);
   const c = size / 2;
   const corner = size * 0.225; // iOS-artige Rundung
-  const R = size * 0.295; // Ringradius
-  const w = size * 0.082; // halbe Ringstaerke
+  const R = size * (150 / 512); // Ringradius
+  const w = size * (31 / 512); // halbe Ringstaerke
+  const planet = size * (47 / 512); // Radius des Planeten
+  const hof = size * (61 / 512); // Abstand rundherum in Minze
   const endAngle = PROGRESS * Math.PI * 2;
 
   // Endpunkte fuer die runden Abschluesse
@@ -96,15 +100,20 @@ function render(size) {
       ]) {
         arc = Math.max(arc, cover(Math.hypot(px - cx, py - cy) - w));
       }
-      // Restliche Bahn als helle Spur — dunkel angedeutet wirkte
-      // auf dem Gelb schmutzig.
-      const track = Math.max(0, band - arc) * 0.5;
 
-      const ink = clamp01(arc) * bg;
-      const hell = clamp01(track) * bg * (1 - ink);
+      // Von unten nach oben: Bahn, Bogen, Hof, Planet.
+      const p = Math.hypot(px - cap2x, py - cap2y);
+      const ebenen = [
+        [SPUR, band],
+        [FLIEDER, arc],
+        [MINZE, cover(p - hof)],
+        [ROSA, cover(p - planet)],
+      ];
       for (let k = 0; k < 3; k++) {
-        const grund = GELB[k] * (1 - hell) + 255 * hell;
-        rgba[i + k] = Math.round(grund * (1 - ink) + FLIEDER[k] * ink);
+        let wert = MINZE[k];
+        for (const [farbe, deckung] of ebenen)
+          wert = wert * (1 - deckung) + farbe[k] * deckung;
+        rgba[i + k] = Math.round(wert);
       }
       rgba[i + 3] = Math.round(bg * 255);
     }

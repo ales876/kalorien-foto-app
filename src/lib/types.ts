@@ -1,17 +1,19 @@
 export type Meal = "fruehstueck" | "mittag" | "abend" | "snack";
 
+export type Tone = "yellow" | "peach" | "mint" | "lilac" | "rose" | "sky";
+
 export interface MealInfo {
   id: Meal;
   label: string;
-  /** CSS-Variable — jede Mahlzeit behält ihre Farbe, auch inaktiv. */
-  color: string;
+  /** Ton der Station am Tag; die Farben dazu stehen in tokens.css. */
+  tone: Tone;
 }
 
 export const MEALS: readonly MealInfo[] = [
-  { id: "fruehstueck", label: "Frühstück", color: "var(--meal-morning)" },
-  { id: "mittag", label: "Mittag", color: "var(--meal-noon)" },
-  { id: "abend", label: "Abend", color: "var(--meal-evening)" },
-  { id: "snack", label: "Snack", color: "var(--meal-snack)" },
+  { id: "fruehstueck", label: "Frühstück", tone: "yellow" },
+  { id: "mittag", label: "Mittag", tone: "peach" },
+  { id: "abend", label: "Abend", tone: "lilac" },
+  { id: "snack", label: "Snack", tone: "mint" },
 ];
 
 export const MEAL_IDS = MEALS.map((meal) => meal.id) as [Meal, ...Meal[]];
@@ -91,13 +93,10 @@ export interface Activity {
  *  Oberfläche heißt das Feld deshalb „Formel-Variante". */
 export type FormulaSex = "m" | "w";
 
-export type PaletteId = "gelb" | "salbei" | "terrakotta" | "tinte";
-
 export interface Settings {
   id: "settings";
   /** Anthropic-Key, nur lokal in IndexedDB. */
   apiKey: string;
-  palette: PaletteId;
   heightCm?: number;
   /** Alter in Jahren (ersetzt den früheren Jahrgang). */
   age?: number;
@@ -113,7 +112,6 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   id: "settings",
   apiKey: "",
-  palette: "gelb",
   heightCm: 179,
   age: 40,
   sex: "m",

@@ -27,8 +27,8 @@ export default defineConfig({
         description:
           "Kalorien und Makros per Foto, Barcode oder Suche erfassen",
         lang: "de",
-        theme_color: "#FFE680",
-        background_color: "#FAFAF8",
+        theme_color: "#e0f5ea",
+        background_color: "#fffdf8",
         display: "standalone",
         orientation: "portrait",
         start_url: BASE,

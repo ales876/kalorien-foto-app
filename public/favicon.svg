@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="115" fill="#ffe680"/>
-  <!-- Restbahn hell, gefüllter Anteil in Pastell-Flieder -->
-  <circle cx="256" cy="256" r="151" fill="none" stroke="#fff6c9" stroke-width="84"/>
-  <circle cx="256" cy="256" r="151" fill="none" stroke="#c4a7e7" stroke-width="84"
-          stroke-linecap="round" stroke-dasharray="683 949"
+  <rect width="512" height="512" rx="115" fill="#c9eedb"/>
+  <!-- Bahn, gefüllter Anteil in Flieder, am Ende der Planet -->
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#fffaf0" stroke-width="62"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#b08cf0" stroke-width="62"
+          stroke-linecap="round" stroke-dasharray="659.7 942.5"
           transform="rotate(-90 256 256)"/>
+  <circle cx="113.3" cy="302.4" r="54" fill="#ff9fbe" stroke="#c9eedb" stroke-width="14"/>
 </svg>

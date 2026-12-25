@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useSettings } from "../../hooks/useSettings";
+import { computeEnergyBalance, isBalanceGap } from "../../lib/analysis";
 import { lastNDays } from "../../lib/date";
 import { db } from "../../lib/db";
 import type { Activity, BodyMeasurement, FoodEntry } from "../../lib/types";
-import { ScreenHeader } from "../../ui/ScreenHeader";
+import { Hero } from "../../ui/Hero";
 import { Segmented } from "../../ui/Segmented";
-import { EnergyBalanceCard } from "./EnergyBalanceCard";
+import { EnergyBalance } from "./EnergyBalance";
 import { KcalChart } from "./KcalChart";
 import { MeasurementsCard } from "./MeasurementsCard";
 import { WeightChart } from "./WeightChart";
@@ -38,21 +39,26 @@ export function ReportsScreen() {
     [],
   );
   const settings = useSettings();
+  const balance = computeEnergyBalance(entries, measurements);
 
   return (
     <div className="screen">
-      <ScreenHeader title="Berichte" />
-
-      <div style={{ marginBottom: 16 }}>
+      <Hero area="reports" title="Berichte">
         <Segmented
           label="Zeitraum"
           options={RANGES}
           value={days}
           onChange={setDays}
         />
-      </div>
+        <EnergyBalance balance={balance} />
+      </Hero>
 
-      <EnergyBalanceCard entries={entries} measurements={measurements} />
+      {!isBalanceGap(balance) && (
+        <p className="balance-note">
+          Gerechnet mit rund 7.000 kcal je Kilogramm Körperfett — eine
+          Faustzahl, kein exakter Wert.
+        </p>
+      )}
       <KcalChart
         range={range}
         entries={entries}

@@ -27,6 +27,7 @@ export function Segmented<T extends string | number>({
       className="segmented"
       role="group"
       aria-label={label}
+      data-dense={options.length > 3}
       style={
         {
           "--segments": options.length,

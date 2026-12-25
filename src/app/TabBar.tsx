@@ -7,22 +7,15 @@ import {
   type IconComponent,
 } from "../ui/icons";
 
-/** Jeder Bereich behält seine Farbe, auch wenn er nicht aktiv ist —
- *  man erkennt ihn am Icon, nicht am Zustand (wie in Things). */
+/** Farbig ist nur der aktive Bereich — die Leiste selbst bleibt neutral. */
 const TABS: {
   to: string;
   Icon: IconComponent;
   label: string;
-  color: string;
 }[] = [
-  { to: "/heute", Icon: IconToday, label: "Heute", color: "var(--tab-today)" },
-  {
-    to: "/berichte",
-    Icon: IconReports,
-    label: "Berichte",
-    color: "var(--tab-reports)",
-  },
-  { to: "/mehr", Icon: IconSettings, label: "Mehr", color: "var(--tab-more)" },
+  { to: "/heute", Icon: IconToday, label: "Heute" },
+  { to: "/berichte", Icon: IconReports, label: "Berichte" },
+  { to: "/mehr", Icon: IconSettings, label: "Mehr" },
 ];
 
 const tabIndex = (path: string) =>
@@ -41,7 +34,7 @@ export function TabBar() {
 
   return (
     <nav className="tabbar" aria-label="Hauptnavigation">
-      {TABS.map(({ to, Icon, label, color }) => (
+      {TABS.map(({ to, Icon, label }) => (
         <NavLink
           key={to}
           to={to}
@@ -51,8 +44,8 @@ export function TabBar() {
         >
           {({ isActive }) => (
             <span className="tab" data-active={isActive}>
-              <span className="tab-icon" style={{ color }}>
-                <Icon size={23} />
+              <span className="tab-icon">
+                <Icon size={22} />
               </span>
               {label}
             </span>

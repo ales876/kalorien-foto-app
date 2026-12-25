@@ -7,8 +7,7 @@ import {
 } from "../../lib/backup";
 import { saveSettings } from "../../lib/db";
 import { parseNonNegative, parsePositive } from "../../lib/format";
-import { PALETTES, applyPalette } from "../../lib/palettes";
-import type { FormulaSex, PaletteId, Settings } from "../../lib/types";
+import type { FormulaSex, Settings } from "../../lib/types";
 import { Card } from "../../ui/Card";
 import { Notice, type NoticeKind } from "../../ui/Notice";
 import { Segmented } from "../../ui/Segmented";
@@ -23,7 +22,6 @@ export function SettingsTab({ settings }: { settings: Settings }) {
   return (
     <>
       <ApiKeyCard apiKey={settings.apiKey} />
-      <PaletteCard palette={settings.palette} />
       <GoalsCard settings={settings} />
       <BodyCard settings={settings} />
       <DataCard />
@@ -79,39 +77,6 @@ function ApiKeyCard({ apiKey }: { apiKey: string }) {
       >
         {saved ? "Gespeichert ✓" : "Key speichern"}
       </button>
-    </Card>
-  );
-}
-
-function PaletteCard({ palette }: { palette: PaletteId }) {
-  /** Sofort anwenden, damit die Wirkung direkt sichtbar ist. */
-  async function choose(id: PaletteId) {
-    applyPalette(id);
-    await saveSettings({ palette: id });
-  }
-
-  return (
-    <Card title="Farbe">
-      <div className="palette-grid" role="group" aria-label="Akzentfarbe">
-        {PALETTES.map((option) => (
-          <button
-            type="button"
-            key={option.id}
-            className="palette-option"
-            aria-pressed={palette === option.id}
-            onClick={() => choose(option.id)}
-          >
-            <span
-              className="palette-swatch"
-              style={{ background: option.accent }}
-            />
-            <span className="palette-text">
-              <span className="palette-label">{option.label}</span>
-              <span className="palette-hint">{option.hint}</span>
-            </span>
-          </button>
-        ))}
-      </div>
     </Card>
   );
 }

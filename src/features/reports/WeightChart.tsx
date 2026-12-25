@@ -16,6 +16,7 @@ import {
   CHART_MARGIN,
   GRID_COLOR,
   TOOLTIP_PROPS,
+  roundTicks,
   paddedDomain,
 } from "./chartStyle";
 
@@ -65,10 +66,16 @@ export function WeightChart({
                 dataKey="label"
                 tick={AXIS_STYLE}
                 interval="preserveStartEnd"
+                minTickGap={28}
+                axisLine={false}
+                tickLine={false}
               />
               <YAxis
                 tick={AXIS_STYLE}
                 domain={domain}
+                ticks={roundTicks(domain, [0.5, 1, 2, 5, 10])}
+                axisLine={false}
+                tickLine={false}
                 tickFormatter={(v: number) => formatDecimal(v)}
               />
               <Tooltip
@@ -81,17 +88,17 @@ export function WeightChart({
               <Line
                 type="monotone"
                 dataKey="kg"
-                stroke="var(--tertiary-deep)"
-                strokeWidth={2.2}
+                stroke="var(--weight-line)"
+                strokeWidth={3.5}
                 dot={{
-                  r: 3.5,
-                  fill: "var(--tertiary-deep)",
-                  stroke: "var(--surface)",
-                  strokeWidth: 1.5,
+                  r: 4.5,
+                  fill: "var(--surface)",
+                  stroke: "var(--weight-line)",
+                  strokeWidth: 3,
                 }}
                 activeDot={{
-                  r: 5,
-                  fill: "var(--tertiary-deep)",
+                  r: 6,
+                  fill: "var(--weight-line)",
                   stroke: "var(--surface)",
                   strokeWidth: 2,
                 }}

@@ -2,28 +2,73 @@
 
 .app {
   min-height: 100%;
-  padding-bottom: calc(var(--tabbar-height) + 84px + var(--safe-bottom));
+  background: var(--bg);
+  padding-bottom: calc(
+    var(--tabbar-height) + var(--tabbar-bottom) + 32px + var(--safe-bottom)
+  );
+}
+
+/* Sanfter Auslauf hinter der schwebenden Leiste, damit Text darunter
+   nicht hart abschneidet. */
+.app::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  height: calc(var(--tabbar-height) + var(--tabbar-bottom) + 36px);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--bg) 94%, transparent) 20%,
+    transparent
+  );
+  pointer-events: none;
+  z-index: 10;
 }
 
 .screen {
   max-width: 640px;
   margin: 0 auto;
-  padding: 12px 16px 32px;
+  padding: 0 20px 24px;
 }
 
-.screen-header {
-  padding: 8px 4px 16px;
+/* Farbiger Kopf je Bereich. Die Fläche läuft auch auf breiten Schirmen
+   bis zum Rand der Spalte. */
+.hero {
+  margin: 0 -20px 16px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 24px;
+  border-radius: 0 0 var(--radius-hero) var(--radius-hero);
 }
 
+.hero-today {
+  background: var(--hero-today);
+}
+
+.hero-reports {
+  background: var(--hero-reports);
+}
+
+.hero-more {
+  background: var(--hero-more);
+}
+
+.hero-title,
 .screen-title {
-  font-size: 30px;
-  font-weight: 700;
+  font: 600 40px/1.05 var(--font-serif);
+  letter-spacing: -0.03em;
 }
 
-.screen-subtitle {
-  color: var(--ink-secondary);
-  font-size: 14px;
-  margin-top: 2px;
+.hero-title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Ausgeschriebenes Datum braucht mehr Platz als „Heute". */
+.hero-title[data-long="true"] {
+  font-size: clamp(22px, 7vw, 28px);
+}
+
+.hero .segmented {
+  margin-top: 16px;
 }
 
 .stack {
@@ -46,11 +91,18 @@
 
 .card {
   background: var(--surface);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   padding: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   animation: card-in var(--dur-base) var(--ease-out) both;
+}
+
+/* Liste direkt auf dem Grund, nur durch Linien getrennt. */
+.card-plain {
+  background: none;
+  box-shadow: none;
+  padding: 10px 0 0;
 }
 
 .card-head {
@@ -61,12 +113,9 @@
 }
 
 .card-title {
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-secondary);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .row {
@@ -87,6 +136,7 @@
 }
 
 .row-title {
+  display: block;
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -94,7 +144,8 @@
 }
 
 .row-sub {
-  font-size: 13px;
+  display: block;
+  font-size: 14px;
   color: var(--ink-secondary);
 }
 
@@ -145,9 +196,9 @@
 }
 
 .hint {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-secondary);
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 /* ---------- Buttons ---------- */
@@ -158,9 +209,10 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  padding: 14px 18px;
+  min-height: 50px;
+  padding: 12px 18px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: 25px;
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
@@ -204,11 +256,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   border: none;
   background: transparent;
   padding: 6px;
   border-radius: var(--radius-sm);
-  color: var(--ink-tertiary);
+  color: var(--ink-secondary);
   line-height: 1;
   transition:
     color var(--dur-fast) var(--ease-out),
@@ -216,7 +270,7 @@
 }
 
 .icon-btn:active {
-  color: var(--ink-secondary);
+  color: var(--ink);
   background: var(--surface-sunken);
 }
 
@@ -228,7 +282,7 @@
 
 .field-label {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink-secondary);
   margin-bottom: 6px;
@@ -236,8 +290,9 @@
 
 .input {
   width: 100%;
+  min-height: 48px;
   padding: 12px 14px;
-  border: 1px solid var(--hairline);
+  border: 1.5px solid var(--hairline);
   border-radius: var(--radius-sm);
   background: var(--surface);
   outline: none;
@@ -247,8 +302,8 @@
 }
 
 .input:focus {
-  border-color: var(--tertiary-deep);
-  box-shadow: 0 0 0 3px var(--tertiary-soft);
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .input-compact {
@@ -261,21 +316,21 @@
   position: relative;
   display: flex;
   background: var(--surface-sunken);
-  padding: 4px;
-  border-radius: var(--radius);
+  padding: 3px;
+  border-radius: 24px;
 }
 
 /* Der Marker gleitet zum gewählten Segment; die Knöpfe selbst bleiben
    durchsichtig und liegen darüber. */
 .segmented-thumb {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / var(--segments, 1));
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--segments, 1));
+  border-radius: 21px;
+  background: var(--segment-active, var(--surface));
+  box-shadow: 0 1px 4px rgba(80, 60, 140, 0.12);
   transform: translateX(calc(var(--segment-index, 0) * 100%));
   transition: transform var(--dur-base) var(--ease-spring);
 }
@@ -283,18 +338,44 @@
 .segmented button {
   position: relative;
   flex: 1;
+  min-width: 0;
+  min-height: 42px;
   border: none;
   background: transparent;
-  padding: 8px 6px;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
+  padding: 8px 4px;
+  border-radius: 21px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--ink-secondary);
   transition: color var(--dur-base) var(--ease-out);
 }
 
+/* Vier Segmente („Frühstück"!) passen sonst nicht auf ein iPhone mini. */
+.segmented[data-dense="true"] button {
+  padding: 8px 0;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+
 .segmented button[aria-pressed="true"] {
-  color: var(--ink);
+  color: var(--segment-active-ink, var(--ink));
+  font-weight: 600;
+}
+
+.hero .segmented {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Im Dunkeln trägt die Auswahl Flieder, Weiß auf Violett ginge unter. */
+@media (prefers-color-scheme: dark) {
+  .segmented {
+    --segment-active: var(--accent);
+    --segment-active-ink: var(--on-accent);
+  }
+
+  .hero .segmented {
+    background: rgba(255, 255, 255, 0.1);
+  }
 }
 
 /* ---------- Status ---------- */
@@ -327,7 +408,7 @@
   width: 18px;
   height: 18px;
   border: 2px solid var(--hairline);
-  border-top-color: var(--tertiary-deep);
+  border-top-color: var(--accent-ink);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -343,7 +424,7 @@
 }
 
 .badge {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
@@ -367,20 +448,22 @@
 
 /* ---------- Tab-Leiste & Plus ---------- */
 
+/* Schwebende Glasleiste mit dem Plus daneben: so verdeckt es keinen
+   Eintrag. Die Leiste bleibt neutral, nur der aktive Bereich ist farbig. */
 .tabbar {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: calc(var(--tabbar-height) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
+  left: var(--tabbar-side);
+  right: calc(var(--tabbar-side) + var(--tabbar-height) + 8px);
+  bottom: var(--tabbar-bottom);
+  height: var(--tabbar-height);
+  padding: 3px;
   display: flex;
-  align-items: center;
-  justify-content: space-around;
-  background: var(--tabbar-bg);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-top: 1px solid var(--hairline);
+  background: var(--glass);
+  backdrop-filter: saturate(160%) blur(20px);
+  -webkit-backdrop-filter: saturate(160%) blur(20px);
+  border: 0.5px solid var(--glass-edge);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
   z-index: 20;
 }
 
@@ -388,54 +471,50 @@
   flex: 1;
   text-decoration: none;
   display: flex;
-  justify-content: center;
+  border-radius: 23px;
 }
 
 .tab {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 6px 0;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 23px;
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  color: var(--ink-tertiary);
-  transition: color var(--dur-base) var(--ease-out);
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--glass-ink);
+  --icon-hole: var(--glass-hole);
+  transition:
+    color var(--dur-base) var(--ease-out),
+    background var(--dur-base) var(--ease-out);
 }
 
 .tab[data-active="true"] {
-  color: var(--ink);
-  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--glass-active);
 }
 
 .tab-icon {
   display: flex;
-  opacity: 0.4;
-  transition:
-    opacity var(--dur-base) var(--ease-out),
-    transform var(--dur-base) var(--ease-spring);
-}
-
-.tab[data-active="true"] .tab-icon {
-  opacity: 1;
-  transform: translateY(-1px);
 }
 
 .fab {
   position: fixed;
-  right: 18px;
-  bottom: calc(var(--tabbar-height) + 16px + var(--safe-bottom));
-  width: 54px;
-  height: 54px;
+  right: var(--tabbar-side);
+  bottom: var(--tabbar-bottom);
+  width: var(--tabbar-height);
+  height: var(--tabbar-height);
   border: none;
   border-radius: 50%;
   background: var(--accent);
-  color: #ffffff; /* Wunsch: weißes Plus, auch auf Vanille */
+  color: var(--on-accent); /* Weiß wäre auf Pastell kaum zu sehen */
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-lifted);
+  box-shadow: var(--shadow);
   z-index: 25;
   transition: transform var(--dur-base) var(--ease-spring);
 }
@@ -538,7 +617,7 @@ body[data-editing="true"] .fab {
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--backdrop);
   z-index: 30;
   display: flex;
   align-items: flex-end;
@@ -557,13 +636,14 @@ body[data-editing="true"] .fab {
   max-height: 92dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  padding: 8px 16px calc(24px + var(--safe-bottom));
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: var(--shadow-lifted);
+  padding: 4px 20px calc(24px + var(--safe-bottom));
   outline: none;
   /* Wie das Plus in Things: der Dialog wächst aus dem Knopf heraus.
      Der Ursprung liegt auf der Mitte des Plus (rechts unten). */
-  transform-origin: calc(100% - 45px)
-    calc(100% - (var(--tabbar-height) + 43px + var(--safe-bottom)));
+  transform-origin: calc(100% - 42px)
+    calc(100% - var(--tabbar-bottom) - var(--tabbar-height) / 2);
   animation: sheet-grow var(--dur-slow) var(--ease-spring) both;
 }
 
@@ -583,7 +663,7 @@ body[data-editing="true"] .fab {
   height: 5px;
   border-radius: 999px;
   background: var(--hairline);
-  margin: 8px auto 14px;
+  margin: 8px auto 10px;
 }
 
 .sheet-header {
@@ -595,8 +675,17 @@ body[data-editing="true"] .fab {
 }
 
 .sheet-title {
-  font-size: 20px;
-  font-weight: 700;
+  font: 600 34px/1.1 var(--font-serif);
+  letter-spacing: -0.03em;
+}
+
+.sheet-header .icon-btn {
+  margin-right: -10px;
+}
+
+.sheet-subtitle {
+  margin: -8px 0 14px;
+  font-weight: 500;
 }
 
 /* Schrittwechsel im Dialog: der neue Inhalt gleitet herein, statt hart
@@ -641,7 +730,7 @@ body[data-editing="true"] .fab {
   }
   to {
     transform: scale(1);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   }
 }
 

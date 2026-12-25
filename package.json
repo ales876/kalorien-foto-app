@@ -1,7 +1,7 @@
 {
   "name": "sunny-orbit",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Persönliche Ernährungs-App: Kalorien und Makros per Foto, Barcode oder Suche erfassen — rein lokal.",
   "type": "module",
   "engines": {

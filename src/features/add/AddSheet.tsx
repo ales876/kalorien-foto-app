@@ -3,7 +3,7 @@ import { formatDateKey, toDateKey } from "../../lib/date";
 import { withReloadOnFailure } from "../../lib/lazyImport";
 import { guessMeal } from "../../lib/nutrition";
 import type { Suggestion } from "../../lib/suggestions";
-import type { NutritionCandidate } from "../../lib/types";
+import type { NutritionCandidate, Tone } from "../../lib/types";
 import { ErrorBoundary } from "../../app/ErrorBoundary";
 import { Loading } from "../../ui/Loading";
 import { Sheet } from "../../ui/Sheet";
@@ -46,37 +46,37 @@ const TITLES: Record<Mode, string> = {
 const CHOICES: {
   mode: Mode;
   Icon: IconComponent;
-  color: string;
+  tone: Tone;
   label: string;
 }[] = [
   {
     mode: "photo",
     Icon: IconCamera,
-    color: "var(--action-photo)",
+    tone: "yellow",
     label: "Foto",
   },
   {
     mode: "barcode",
     Icon: IconBarcode,
-    color: "var(--action-barcode)",
+    tone: "lilac",
     label: "Barcode",
   },
   {
     mode: "search",
     Icon: IconSearch,
-    color: "var(--action-search)",
+    tone: "mint",
     label: "Suchen",
   },
   {
     mode: "weight",
     Icon: IconBody,
-    color: "var(--action-weight)",
+    tone: "rose",
     label: "Gewicht",
   },
   {
     mode: "activity",
     Icon: IconActivity,
-    color: "var(--action-activity)",
+    tone: "sky",
     label: "Aktivität",
   },
 ];
@@ -131,26 +131,22 @@ function AddFlow({
 
   return (
     <>
-      {subtitle && (
-        <h3 className="row-sub" style={{ marginTop: -10, marginBottom: 12 }}>
-          {subtitle}
-        </h3>
-      )}
+      {subtitle && <h3 className="row-sub sheet-subtitle">{subtitle}</h3>}
 
       <div className="step" key={mode} data-direction={direction}>
         <ErrorBoundary compact key={`grenze-${mode}`}>
           {mode === "choose" && (
             <>
               <div className="icon-row" role="group" aria-label="Erfassen">
-                {CHOICES.map(({ mode: target, Icon, color, label }) => (
+                {CHOICES.map(({ mode: target, Icon, tone, label }) => (
                   <button
                     type="button"
                     className="icon-choice"
                     key={target}
                     onClick={() => go(target)}
                   >
-                    <span className="icon-circle" style={{ color }}>
-                      <Icon size={26} />
+                    <span className="icon-circle" data-tone={tone}>
+                      <Icon size={28} />
                     </span>
                     <span className="icon-label">{label}</span>
                   </button>

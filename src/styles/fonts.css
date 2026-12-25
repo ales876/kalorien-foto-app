@@ -1,0 +1,18 @@
+/* Schriften liegen in der App, nicht bei einem Fremdanbieter: so geht
+   beim Öffnen keine Anfrage nach außen und es funktioniert offline.
+   Lizenz (SIL OFL 1.1) in src/assets/fonts/LIZENZ.md. */
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../assets/fonts/source-serif-4.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}

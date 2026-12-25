@@ -56,10 +56,9 @@ src/
     vision.ts     Foto-Analyse über das Anthropic SDK
     openfoodfacts.ts  Live-Barcode und Live-Suche (Fallback)
     localFoods.ts     Suche im mitgelieferten Produktindex
-    palettes.ts   Vier Akzentfarben, Kontrast per Test geprüft
   features/     je Bereich ein Ordner: today, add, reports, settings, import
-  ui/           gemeinsame Bausteine: Card, Sheet, Segmented, KcalRing, MacroGoals, Icons
-  styles/       tokens (Farben, Bewegung), base, components, features
+  ui/           gemeinsame Bausteine: Card, Sheet, Segmented, Hero, KcalRing, MacroGoals, Icons
+  styles/       tokens (Farben, Bewegung; Kontrast per Test geprüft), fonts, base, components, features
 scripts/
   build-de-index.py   Produktindex aus dem Open-Food-Facts-CSV-Export
   make-icons.mjs      App-Icons als PNG, ohne Abhängigkeiten

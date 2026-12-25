@@ -1,67 +1,59 @@
 /* ---------- Wochenleiste ---------- */
 
 .weekstrip {
-  padding: 2px 0 18px;
-}
-
-.week-label {
-  text-align: center;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-tertiary);
-  margin-bottom: 8px;
-  transition: color var(--dur-base) var(--ease-out);
+  margin: 12px -8px 18px;
 }
 
 .week-row {
   display: flex;
-  align-items: center;
-  gap: 2px;
+  align-items: flex-start;
 }
 
 .week-days {
   flex: 1;
   display: flex;
-  justify-content: space-between;
   min-width: 0;
 }
 
+/* Schmal, aber 44 px hoch: die Pfeile sollen den Tagen keinen Platz nehmen. */
 .week-nav {
-  flex: 0 0 auto;
+  flex: 0 0 24px;
+  height: 44px;
   border: none;
   background: transparent;
-  color: var(--ink-tertiary);
-  padding: 8px 2px;
+  color: var(--ink-secondary);
+  padding: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .week-nav:disabled {
-  opacity: 0.25;
+  opacity: 0.35;
   cursor: default;
 }
 
 .week-day {
   border: none;
   background: transparent;
-  padding: 2px 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex: 1;
-  transition: opacity var(--dur-base) var(--ease-out);
+  min-width: 0;
 }
 
-.week-day[data-future="true"] {
-  opacity: 0.4;
+.week-day:disabled {
   cursor: default;
 }
 
 .week-circle {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  max-width: 100%;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -70,20 +62,23 @@
 .week-circle svg {
   position: absolute;
   inset: 0;
+  margin: auto;
 }
 
 .week-circle circle {
   transition: stroke-dashoffset var(--dur-slow) var(--ease-out);
 }
 
-/* Auswahlscheibe in der Gegenfarbe: der Ring zeigt den Fortschritt,
-   die Scheibe darunter die Auswahl — zwei Aussagen, zwei Farben. */
+/* Der Ring zeigt den Fortschritt, die Scheibe darin die Auswahl. */
 .week-circle::before {
   content: "";
   position: absolute;
-  inset: 5px;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--complement-soft);
+  background: var(--week-selected, var(--surface));
   transform: scale(0.4);
   opacity: 0;
   transition:
@@ -98,33 +93,42 @@
 
 .week-number {
   position: relative;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-secondary);
-  transition: color var(--dur-base) var(--ease-out);
+  color: var(--ink);
 }
 
 .week-number[data-today="true"] {
   font-weight: 700;
-  color: var(--ink);
 }
 
 .week-day[data-selected="true"] .week-number {
-  color: var(--complement-ink);
+  color: var(--week-selected-ink, var(--ink));
   font-weight: 700;
 }
 
 .week-weekday {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ink-tertiary);
-  transition: color var(--dur-base) var(--ease-out);
+  font-size: 13.5px;
+  color: var(--ink-secondary);
 }
 
 .week-day[data-selected="true"] .week-weekday {
-  color: var(--complement-ink);
+  color: var(--ink);
   font-weight: 600;
+}
+
+.week-day[data-future="true"] .week-number,
+.week-day[data-future="true"] .week-weekday {
+  color: var(--ink-secondary);
+  opacity: 0.7;
+}
+
+@media (prefers-color-scheme: dark) {
+  .weekstrip {
+    --week-selected: var(--accent);
+    --week-selected-ink: var(--on-accent);
+  }
 }
 
 /* Tageswechsel: Inhalt gleitet in Blätterrichtung nach. */
@@ -150,18 +154,19 @@
   }
 }
 
-/* ---------- Tageskarte ---------- */
+/* ---------- Tagesstand im Kopf ---------- */
 
 .day-hero {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 
 .ring-wrap {
   position: relative;
-  display: flex;
   flex: 0 0 auto;
+  width: min(164px, 44vw);
+  aspect-ratio: 1;
 }
 
 .ring-inner {
@@ -174,30 +179,29 @@
 }
 
 .ring-big {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  font: 600 40px/1 var(--font-serif);
+  letter-spacing: -0.03em;
 }
 
 .ring-sub {
-  font-size: 12px;
-  color: var(--ink-secondary);
-  margin-top: 3px;
+  font-size: 14px;
+  margin-top: 4px;
 }
 
-.ring-wrap[data-over="true"] .ring-big {
-  color: var(--danger);
+.kcal-ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kcal-ring circle {
+  transition: stroke-dashoffset var(--dur-slow) var(--ease-out);
 }
 
 .day-kv {
   flex: 1;
   min-width: 0;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
 }
 
 .day-kv > div {
@@ -205,17 +209,14 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  padding-top: 7px;
+  padding: 9px 0;
+}
+
+.day-kv > div + div {
   border-top: 1px solid var(--hairline);
 }
 
-.day-kv > div:first-child {
-  padding-top: 0;
-  border-top: none;
-}
-
 .day-kv dt {
-  font-size: 13px;
   color: var(--ink-secondary);
 }
 
@@ -225,56 +226,50 @@
   font-variant-numeric: tabular-nums;
 }
 
-.day-kv dd.muted {
-  color: var(--ink-tertiary);
-  font-weight: 500;
-}
+/* ---------- Makros gegen die Tagesziele ---------- */
 
-.kcal-ring circle {
-  transition: stroke-dashoffset var(--dur-slow) var(--ease-out);
-}
-
-/* Makros gegen die Tagesziele — nicht nur die Verteilung. */
 .macro-goals {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-top: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 22px;
 }
 
 .macro-goal {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 4px;
+  gap: 2px;
+  padding: 12px 11px 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .macro-goal-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .macro-goal-value {
   font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ink-secondary);
+}
+
+.macro-goal-value b {
+  font: 600 23px/1.15 var(--font-serif);
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
 .macro-track {
   width: 100%;
-}
-
-.macro-goal-value span {
-  color: var(--ink-tertiary);
-}
-
-.macro-track {
-  height: 6px;
+  height: 10px;
+  margin-top: 6px;
   border-radius: 999px;
-  background: var(--surface-sunken);
+  background: var(--bar-track);
   overflow: hidden;
 }
 
@@ -285,7 +280,7 @@
 }
 
 .macro-goal[data-over="true"] .macro-fill {
-  background: var(--danger) !important;
+  background: var(--over) !important;
 }
 
 /* ---------- Zeitstrahl ---------- */
@@ -294,84 +289,92 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-/* Marker und Karte liegen als Flex-Zeile nebeneinander: so sitzt der
-   Punkt exakt auf halber Kartenhöhe, unabhängig davon, wie der Browser
-   die Außenabstände zusammenfasst. */
-.tl-item {
+/* Jede Station eine Karte in ihrer Farbe. */
+.station {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--tone-soft);
   animation: card-in var(--dur-base) var(--ease-out) both;
 }
 
-.tl-item:last-child {
-  margin-bottom: 0;
-}
-
-/* Der Abstand steckt im Element, nicht in der Karte — sonst zöge er die
-   Zeilenmitte nach unten. */
-.timeline .card {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin-bottom: 0;
-}
-
-/* Die Linie verbindet die Punkte und endet am ersten und letzten. */
-.tl-item::before {
+/* Kurzer Strich zur nächsten Station, unter der Symbolkachel. */
+.station:not(:last-child)::after {
   content: "";
   position: absolute;
-  left: 19px;
-  top: 0;
-  bottom: -16px;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--hairline);
+  left: 33px;
+  bottom: -12px;
+  width: 3px;
+  height: 12px;
+  background: var(--tone);
 }
 
-.tl-item:first-child::before {
-  top: 50%;
-}
-
-.tl-item:last-child::before {
-  bottom: auto;
-  height: 50%;
-}
-
-/* Einzelne Station: keine Linie, nur der Punkt. */
-.tl-item:first-child:last-child::before {
-  display: none;
-}
-
-.tl-marker {
-  position: relative;
-  flex: 0 0 40px;
+.station-head {
+  flex: 1;
+  min-width: 0;
   display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tile {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background: var(--tone);
+  color: var(--on-tone);
+  --icon-hole: var(--tone);
 }
 
-.tl-dot {
+.tile-small {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+}
+
+.station-text {
+  min-width: 0;
   display: flex;
-  border-radius: 50%;
-  background: var(--bg);
+  flex-direction: column;
 }
 
-/* Die Uhrzeit hängt unter dem Punkt, ohne ihn aus der Mitte zu drücken. */
-.tl-time {
-  position: absolute;
-  top: calc(100% + 3px);
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 10px;
+.station-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.station-title {
   font-weight: 600;
+}
+
+.station-time {
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-  color: var(--ink-tertiary);
+  color: var(--ink-secondary);
+}
+
+.station-value,
+.station section > .entry-row > .entry-main > .station-head + .row-value {
+  font: 600 20px/1.1 var(--font-serif);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .station-value,
+  .station section > .entry-row > .entry-main > .station-head + .row-value {
+    color: var(--tone);
+  }
 }
 
 /* ---------- Mahlzeiten ---------- */
@@ -379,50 +382,65 @@
 .meal-header {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 4px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.meal-icon {
-  display: flex;
-  align-items: center;
-}
-
-.meal-title {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.meal-total {
-  margin-left: auto;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-secondary);
-}
-
+/* Kein Zeilenabstand: der zugeklappte Editor ist eine eigene, leere Zeile. */
 .entry-row {
-  gap: 11px;
+  gap: 0 10px;
   animation: card-in var(--dur-base) var(--ease-out) both;
+}
+
+.station .entry-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.station .entry-row:last-child:not([data-expanded="true"]) {
+  padding-bottom: 0;
+}
+
+/* Gewicht und Aktivität: die Zeile selbst ist der Kopf der Station. */
+.station .entry-row:first-child {
+  border-top: none;
+}
+
+.station .entry-row:first-child:not([data-expanded="true"]) {
+  padding-top: 0;
 }
 
 .entry-main {
   flex: 1;
   min-width: 0;
+  min-height: 38px;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   border: none;
   background: transparent;
   padding: 0;
   text-align: left;
 }
 
+/* Lebensmittel dürfen umbrechen — abgeschnittene Namen helfen nicht. */
+.entry-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: 600 18px/1.22 var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+.entry-main .row-main + .row-value {
+  font-weight: 500;
+}
+
 .entry-thumb {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   object-fit: cover;
   flex: 0 0 auto;
 }
@@ -432,30 +450,15 @@
   display: flex;
   align-items: center;
   flex: 0 0 auto;
-  margin-left: 10px;
-  color: var(--ink-tertiary);
-  transition: color var(--dur-fast) var(--ease-out);
-}
-
-.entry-main:active .row-pencil,
-.entry-row[data-expanded="true"] .row-pencil {
   color: var(--ink-secondary);
-}
-
-.entry-source {
-  width: 30px;
-  color: var(--ink-tertiary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
 }
 
 /* Marke und Menge dürfen kürzen, die Makros nie — sie stehen rechts fest. */
 .entry-meta {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 10px;
+  margin-top: 2px;
 }
 
 .entry-origin {
@@ -467,13 +470,12 @@
 
 .macro-inline {
   flex: 0 0 auto;
-  color: var(--ink-tertiary);
   font-variant-numeric: tabular-nums;
 }
 
 .macro-inline b {
   font-weight: 600;
-  color: var(--ink-secondary);
+  color: var(--ink);
   margin-left: 6px;
   margin-right: 1px;
 }
@@ -509,8 +511,8 @@
 @keyframes row-flash {
   0%,
   35% {
-    background: var(--tertiary-soft);
-    box-shadow: 0 0 0 8px var(--tertiary-soft);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 8px var(--accent-soft);
   }
   100% {
     background: transparent;
@@ -537,8 +539,7 @@
 
 .entry-row[data-expanded="true"] {
   border-radius: var(--radius);
-  background: var(--surface-sunken);
-  box-shadow: inset 0 0 0 1px var(--hairline);
+  background: var(--row-open, rgba(255, 255, 255, 0.6));
   margin: 6px -8px;
   padding: 12px 8px;
   border-top-color: transparent;
@@ -576,6 +577,32 @@
   margin-bottom: 10px;
 }
 
+/* Gewicht und Aktivität haben eigene Knöpfe statt der Werkzeugleiste. */
+.activity-editor {
+  padding-bottom: 8px;
+}
+
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Papierkorb bündig mit dem Rand, trotz großer Tippfläche. */
+.card-plain .entry-row > .icon-btn {
+  margin-right: -13px;
+}
+
+.card-plain .entry-row[data-expanded="true"] {
+  --row-open: var(--surface-sunken);
+}
+
+@media (prefers-color-scheme: dark) {
+  .entry-row[data-expanded="true"] {
+    --row-open: rgba(255, 255, 255, 0.07);
+  }
+}
+
 .entry-editor-sum {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -583,17 +610,23 @@
 }
 
 /* Alles andere tritt zurück, solange eine Zeile offen ist. */
-.screen[data-editing="true"] .weekstrip,
-.screen[data-editing="true"]
-  .day-content
-  > .card:not([data-has-editing="true"]),
-.card[data-has-editing="true"] .meal-header,
-.card[data-has-editing="true"] .entry-row:not([data-expanded="true"]) {
+.screen[data-editing="true"] .hero > *,
+.screen[data-editing="true"] .macro-goals,
+.screen[data-editing="true"] .station:not([data-has-editing="true"]),
+.station[data-has-editing="true"] .meal-header,
+.station[data-has-editing="true"] .entry-row:not([data-expanded="true"]) {
   opacity: 0.35;
 }
 
-.weekstrip,
-.day-content > .card,
+/* Die Einblendung hält sonst ihre Deckkraft fest und das Dimmen greift
+   nicht. */
+.screen[data-editing="true"] .station {
+  animation: none;
+}
+
+.hero > *,
+.macro-goals,
+.station,
 .meal-header {
   transition: opacity var(--dur-base) var(--ease-out);
 }
@@ -605,14 +638,16 @@
   position: fixed;
   left: 10px;
   right: 10px;
-  bottom: calc(var(--tabbar-height) + 14px + var(--safe-bottom));
+  max-width: 620px;
+  margin: 0 auto;
+  bottom: calc(var(--tabbar-height) + var(--tabbar-bottom) + 10px);
   display: flex;
   align-items: stretch;
   justify-content: space-between;
   gap: 2px;
   padding: 5px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--bg);
   box-shadow:
     inset 0 0 0 1px var(--hairline),
     var(--shadow-lifted);
@@ -635,7 +670,8 @@
   min-width: 0;
   border: none;
   background: transparent;
-  padding: 10px 8px;
+  min-height: 44px;
+  padding: 10px 7px;
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
@@ -647,9 +683,9 @@
     color var(--dur-fast) var(--ease-out);
 }
 
-/* Die beschrifteten Knöpfe teilen sich den Platz gleichmäßig. */
+/* Die beschrifteten Knöpfe teilen sich den übrigen Platz. */
 .toolbar-btn:not(.toolbar-icon) {
-  flex: 1 1 0;
+  flex: 1 1 auto;
 }
 
 .toolbar-btn svg {
@@ -715,31 +751,32 @@
 
 /* ---------- Erfassen ---------- */
 
-/* Reihe runder Icon-Knöpfe, wie ein Teilen-Blatt: kompakt, damit die
+/* Reihe farbiger Kacheln, jeder Weg in seinem Ton: kompakt, damit die
    Vorschläge darunter ohne Scrollen erreichbar bleiben. */
 .icon-row {
   display: flex;
   justify-content: space-between;
-  padding: 2px 2px 6px;
+  padding: 4px 0 8px;
 }
 
 .icon-choice {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  width: 60px;
+  gap: 7px;
+  width: 64px;
   border: none;
   background: transparent;
   padding: 0;
 }
 
 .icon-circle {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  width: 60px;
+  height: 60px;
+  border-radius: 22px;
+  background: var(--tone);
+  color: var(--on-tone);
+  --icon-hole: var(--tone);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -751,13 +788,12 @@
 }
 
 .icon-label {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--ink-secondary);
 }
 
 .quickpicks {
-  margin-top: 14px;
+  margin-top: 18px;
 }
 
 .quickpicks .card-title {
@@ -765,7 +801,20 @@
 }
 
 .quickpicks .card {
-  padding: 4px 16px;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  margin-bottom: 0;
+}
+
+.quickpicks .row,
+.quickpicks .row:first-of-type {
+  border-top: 1px solid var(--hairline);
+}
+
+.quickpicks .row-title {
+  font: 600 18px/1.25 var(--font-serif);
+  letter-spacing: -0.01em;
 }
 
 .search-bar {
@@ -805,31 +854,40 @@
 
 /* ---------- Berichte ---------- */
 
+.balance {
+  margin-top: 22px;
+}
+
+.balance .card-title {
+  margin-bottom: 4px;
+}
+
 .balance-hero {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
 }
 
 .balance-figure {
-  font-size: 36px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.05;
+  font: 600 52px/1.05 var(--font-serif);
+  letter-spacing: -0.03em;
 }
 
 .balance-unit {
-  font-size: 15px;
+  font-size: 17px;
   color: var(--ink-secondary);
 }
 
 .balance-lead {
-  margin-top: 6px;
+  margin-top: 8px;
+  font: 400 17px/1.42 var(--font-serif);
 }
 
 .balance-facts {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
   gap: 8px;
   margin-top: 16px;
   padding-top: 14px;
@@ -839,35 +897,28 @@
 .balance-fact {
   display: flex;
   flex-direction: column;
-  gap: 1px;
 }
 
-.balance-fact-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-tertiary);
+.balance-fact-label,
+.balance-fact-note {
+  font-size: 14px;
+  color: var(--ink-secondary);
 }
 
 .balance-fact-value {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.balance-fact-note {
-  font-size: 11px;
-  color: var(--ink-tertiary);
-}
-
 .balance-note {
-  margin-top: 14px;
-  font-size: 12px;
-  color: var(--ink-tertiary);
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--ink-secondary);
 }
 
 .chart-lead {
-  margin-bottom: 10px;
+  margin: -6px 0 12px;
 }
 
 .chart-legend {
@@ -875,81 +926,31 @@
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  font-size: 12px;
 }
 
 .legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
 }
 
 .legend-intake {
-  background: var(--tertiary);
+  background: var(--progress);
 }
 
 .legend-line {
-  display: inline-block;
-  width: 16px;
+  width: 20px;
   height: 0;
   margin-left: 12px;
-  border-top: 1.5px dashed var(--ink-tertiary);
+  border-top: 2px dashed var(--ink);
 }
 
 /* ---------- Mehr ---------- */
 
-.palette-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.palette-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1.5px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: left;
-  transition: border-color var(--dur-base) var(--ease-out);
-}
-
-.palette-option[aria-pressed="true"] {
-  border-color: var(--ink);
-}
-
-.palette-swatch {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-
-.palette-text {
-  min-width: 0;
-}
-
-.palette-label {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.palette-hint {
-  display: block;
-  font-size: 11px;
-  color: var(--ink-secondary);
-  line-height: 1.3;
-}
-
 .explainer-text {
   margin: 0 0 10px;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.5;
   color: var(--ink-secondary);
 }
 
@@ -966,8 +967,8 @@
   margin: 14px 0 0;
   padding-top: 12px;
   border-top: 1px solid var(--hairline);
-  font-size: 12px;
-  color: var(--ink-tertiary);
+  font-size: 14px;
+  color: var(--ink-secondary);
 }
 
 .version-line {
@@ -1003,13 +1004,12 @@
   display: flex;
   justify-content: center;
   color: var(--ink-tertiary);
-  opacity: 0.35;
+  opacity: 0.5;
   margin-bottom: 10px;
 }
 
 .empty-day-text {
-  color: var(--ink-tertiary);
-  font-size: 14px;
+  color: var(--ink-secondary);
 }
 
 /* ---------- Verschieben-Popover über der Werkzeugleiste ---------- */
@@ -1018,12 +1018,12 @@
   position: fixed;
   left: 10px;
   right: 10px;
-  bottom: calc(var(--tabbar-height) + 76px + var(--safe-bottom));
+  bottom: calc(var(--tabbar-height) + var(--tabbar-bottom) + 72px);
   max-width: 420px;
   margin: 0 auto;
   padding: 12px;
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--bg);
   box-shadow: var(--shadow-lifted);
   z-index: 26;
   animation: popover-in var(--dur-base) var(--ease-spring) both;
@@ -1114,8 +1114,11 @@
 
 .pick-bar {
   position: sticky;
-  bottom: 0;
-  padding: 10px 0 4px;
+  /* Deckt auch den unteren Innenabstand des Dialogs ab, sonst liefen dort
+     Zeilen unter dem Knopf durch. */
+  bottom: calc(-24px - var(--safe-bottom));
+  margin-bottom: calc(-24px - var(--safe-bottom));
+  padding: 10px 0 calc(28px + var(--safe-bottom));
   background: linear-gradient(to top, var(--bg) 70%, transparent);
   animation: popover-in var(--dur-base) var(--ease-spring) both;
 }
