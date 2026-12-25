@@ -16,10 +16,13 @@ const PER100 = [
  *  ConfirmStep für Mahlzeit und Menge. */
 export function ManualFlow({
   initialName = "",
+  barcode,
   date,
   onSaved,
 }: {
   initialName?: string;
+  /** Wird mitgespeichert, damit der nächste Scan das Produkt kennt. */
+  barcode?: string | undefined;
   date: string;
   onSaved: () => void;
 }) {
@@ -50,6 +53,7 @@ export function ManualFlow({
       suggestedGrams: gramsValue,
       source: "manual",
     };
+    if (barcode) c.barcode = barcode;
     if (brand.trim()) c.brand = brand.trim();
     setCandidate(c);
   }
@@ -123,6 +127,7 @@ export function ManualFlow({
         <div className="hint">
           Nur kcal ist Pflicht. Die Angaben stehen auf der Packung oder im
           Rezept.
+          {barcode && " Beim nächsten Scan kennt die App das Produkt."}
         </div>
       </div>
       <button type="submit" className="btn" disabled={!valid}>

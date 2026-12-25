@@ -1,76 +1,93 @@
-/* Design-Tokens: Things-Anmutung — heller Untergrund, weiße Karten,
-   Haarlinien statt Rahmen, weiche Schatten, ein Akzent. */
+/* Design-Tokens: Pastell — warmer heller Grund, je Bereich ein farbiger
+   Kopf, je Station am Tag eine Farbe. Begründung in docs/DECISIONS.md,
+   Punkt 20. Die Kontraste prüft tokens.test.ts. */
 :root {
-  /* Akzent wird beim Start aus der gewählten Palette überschrieben. */
-  --accent: #ffe680;
-  --accent-soft: #fff8d6;
-  --accent-deep: #e3c65a;
-  --on-accent: #1c1c1e;
-  --complement: #4759c9;
-  --complement-soft: #e8eafb;
+  /* Flieder aus dem App-Icon: Aktionen, Auswahl und Fortschritt. */
+  --accent: #cdb8ff;
+  --accent-soft: #ece5ff;
+  --on-accent: #2f2a4a;
+  /* Flieder als Schrift: aktiver Tab, Fokusrahmen. */
+  --accent-ink: #6a4bc0;
 
-  --bg: #fafaf8;
+  --bg: #fffdf8;
   --surface: #ffffff;
-  --surface-sunken: #f2f2ef;
+  --surface-sunken: #f3eff9;
+  --on-tone: #2f2a4a;
 
-  --ink: #1c1c1e;
-  --ink-secondary: #6b6b70;
-  --ink-tertiary: #a1a1a6;
+  --ink: #2f2a4a;
+  --ink-secondary: #5c5676;
+  --ink-tertiary: #6d6788;
 
-  --hairline: #e8e8e4;
+  --hairline: rgba(47, 42, 74, 0.13);
 
-  /* Jeder Bereich behält seine Farbe, auch inaktiv. */
-  --tab-today: #a98ad4; /* Flieder wie der Fortschrittsring — kein weiteres Gelb */
-  --tab-body: #4a90d9;
-  --tab-reports: #35b37e;
-  --tab-more: #9aa0a6;
+  /* Köpfe der drei Bereiche. */
+  --hero-today: #e0f5ea;
+  --hero-reports: #e6dbff;
+  --hero-more: #ffe9dc;
 
-  /* Erfassungswege: jede Aktion ihre eigene Farbe, keine doppelt. */
-  --action-photo: #a98ad4;
-  --action-barcode: #4a90d9;
-  --action-search: #256d82;
-  --action-weight: #f2994a;
-  --action-activity: #35b37e;
+  /* Sechs Töne für die Stationen am Tag: kräftig für die Symbolkachel,
+     zart für die Karte. Zugeordnet über data-tone. */
+  --yellow: #ffe08a;
+  --yellow-soft: #fff3c4;
+  --peach: #ffc9a8;
+  --peach-soft: #ffe7d8;
+  --mint: #a9e8c6;
+  --mint-soft: #dcf6e7;
+  --lilac: #d2c2ff;
+  --lilac-soft: #ece5ff;
+  --rose: #ffb9cf;
+  --rose-soft: #ffe1ea;
+  --sky: #b3d6ff;
+  --sky-soft: #dfeeff;
 
-  --meal-morning: #f2994a;
-  --meal-noon: #f0b429;
-  --meal-evening: #6c7ae0;
-  --meal-snack: #35b37e;
+  /* Fortschritt: Ringe und Balken. */
+  --progress: #b08cf0;
+  --track: rgba(255, 255, 255, 0.85);
+  --bar-track: #efeaf8;
+  --protein: #8fbdff;
+  --carbs: #ffb38a;
+  --fat: #ff9fbe;
+  --weight-line: #ec6f96;
 
-  --protein: #4a90d9;
-  --carbs: #f2994a;
-  --fat: #9b7ede;
-  --danger: #e5484d;
-  --danger-soft: #fdecec;
-  --success: #35b37e;
+  /* Rot heißt: über dem Budget, Fehler oder Löschen. Sonst nichts. */
+  --danger: #b92f35;
+  --danger-soft: #fde4e4;
+  --over: #f0605a;
 
-  /* Gegenfarbe als Textfarbe — im Dunkeln aufgehellt, damit sie auf
-     dunklen Karten lesbar bleibt. Wird von applyPalette() gesetzt. */
-  --complement-ink: #4759c9;
+  --notice-error-bg: #fde4e4;
+  --notice-error-ink: #97262c;
+  --notice-info-bg: #ece5ff;
+  --notice-info-ink: #4b3a7a;
+  --notice-success-bg: #dcf6e7;
+  --notice-success-ink: #1d6445;
 
-  /* Dritte Farbe, bewusst leise: Flieder aus dem App-Icon. Trägt den
-     Fortschritt (Ringe) und Hinweise — der Akzent bleibt den Aktionen. */
-  --tertiary: #c4a7e7;
-  --tertiary-deep: #a98ad4;
-  --tertiary-soft: #f1ebf9;
+  /* Leiste unten: neutrales Glas, damit die Farben dem Inhalt gehören. */
+  --glass: rgba(250, 249, 252, 0.8);
+  --glass-edge: rgba(0, 0, 0, 0.07);
+  --glass-ink: #1c1c1e;
+  --glass-hole: #ffffff;
+  --glass-active: rgba(255, 255, 255, 0.95);
 
-  --tabbar-bg: rgba(255, 255, 255, 0.92);
-  --notice-error-bg: #fdecec;
-  --notice-error-ink: #a32227;
-  --notice-info-bg: var(--tertiary-soft);
-  --notice-info-ink: #4b3a6b;
-  --notice-success-bg: #e3f5ec;
-  --notice-success-ink: #1e7a52;
+  --backdrop: rgba(240, 232, 255, 0.72);
 
-  --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 18px;
+  --radius-sm: 14px;
+  --radius: 18px;
+  --radius-lg: 24px;
+  --radius-sheet: 34px;
+  --radius-hero: 36px;
 
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow: 0 6px 22px rgba(80, 60, 140, 0.1);
+  --shadow-lifted: 0 10px 30px rgba(80, 60, 140, 0.2);
 
-  --tabbar-height: 64px;
+  --font-serif: "Source Serif 4", "New York", Georgia, serif;
+  --font-sans:
+    "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Die Leiste schwebt: Höhe und Abstand vom unteren Rand. */
+  --tabbar-height: 52px;
+  --tabbar-bottom: max(16px, calc(var(--safe-bottom) - 8px));
+  --tabbar-side: max(16px, calc(50vw - 304px));
 
   /* Bewegung: weiche, federnde Kurven statt "ease" — Inhalte gleiten,
      sie springen nicht. */
@@ -84,32 +101,97 @@
   color-scheme: light;
 }
 
-/* Dark Mode folgt der Systemeinstellung — Things-Nachtfarben: tiefes
-   Blaugrau statt Schwarz, Karten eine Stufe heller, Haarlinien bleiben. */
+/* Dark Mode folgt der Systemeinstellung: warmes Violett statt Schwarz.
+   Große Pastellflächen wirken hier schmutzig, deshalb bleiben die Karten
+   violett und die Töne leuchten nur in Symbolen und Zahlen. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #14161b;
-    --surface: #1f2229;
-    --surface-sunken: #2a2e37;
+    --accent-soft: rgba(205, 184, 255, 0.22);
+    --accent-ink: #ffe08a;
 
-    --ink: #f2f2f5;
-    --ink-secondary: #a3a7b0;
-    --ink-tertiary: #6e727c;
+    --bg: #322d56;
+    --surface: #443d75;
+    --surface-sunken: rgba(255, 255, 255, 0.09);
 
-    --hairline: #30343d;
-    --danger-soft: rgba(229, 72, 77, 0.18);
+    --ink: #fbf8ff;
+    --ink-secondary: #cbc4e6;
+    --ink-tertiary: #c0b8de;
 
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.55);
+    --hairline: rgba(255, 255, 255, 0.14);
 
-    --tabbar-bg: rgba(22, 24, 30, 0.9);
-    --notice-error-bg: rgba(229, 72, 77, 0.18);
-    --notice-error-ink: #ff8f93;
-    --tertiary-soft: rgba(196, 167, 231, 0.2);
-    --notice-info-ink: #d9c8f2;
-    --notice-success-bg: rgba(53, 179, 126, 0.18);
-    --notice-success-ink: #7fd6ac;
+    --hero-today: #50488a;
+    --hero-reports: #50488a;
+    --hero-more: #50488a;
+
+    --yellow-soft: #443d75;
+    --peach-soft: #443d75;
+    --mint-soft: #443d75;
+    --lilac-soft: #443d75;
+    --rose-soft: #443d75;
+    --sky-soft: #443d75;
+
+    --progress: #cdb8ff;
+    --track: #6d64a8;
+    --bar-track: #5f5794;
+    --protein: #9cc6ff;
+    --carbs: #ffbd98;
+    --fat: #ffaac6;
+    --weight-line: #ffaac6;
+
+    --danger: #ffb3ad;
+    --danger-soft: rgba(255, 154, 144, 0.2);
+    --over: #ff9a90;
+
+    --notice-error-bg: #5a3a5c;
+    --notice-error-ink: #ffd2ce;
+    --notice-info-bg: #554b8c;
+    --notice-info-ink: #f0e9ff;
+    --notice-success-bg: #3b5268;
+    --notice-success-ink: #c8f5dd;
+
+    --glass: rgba(44, 42, 52, 0.78);
+    --glass-edge: rgba(255, 255, 255, 0.16);
+    --glass-ink: #ffffff;
+    --glass-hole: #3a3842;
+    --glass-active: rgba(255, 255, 255, 0.14);
+
+    --backdrop: rgba(16, 12, 36, 0.55);
+
+    --shadow: 0 6px 22px rgba(10, 6, 30, 0.24);
+    --shadow-lifted: 0 10px 30px rgba(10, 6, 30, 0.45);
 
     color-scheme: dark;
   }
+}
+
+/* Ein Element nennt seinen Ton, die Bausteine lesen --tone (kräftig)
+   und --tone-soft (Fläche). */
+[data-tone="yellow"] {
+  --tone: var(--yellow);
+  --tone-soft: var(--yellow-soft);
+}
+
+[data-tone="peach"] {
+  --tone: var(--peach);
+  --tone-soft: var(--peach-soft);
+}
+
+[data-tone="mint"] {
+  --tone: var(--mint);
+  --tone-soft: var(--mint-soft);
+}
+
+[data-tone="lilac"] {
+  --tone: var(--lilac);
+  --tone-soft: var(--lilac-soft);
+}
+
+[data-tone="rose"] {
+  --tone: var(--rose);
+  --tone-soft: var(--rose-soft);
+}
+
+[data-tone="sky"] {
+  --tone: var(--sky);
+  --tone-soft: var(--sky-soft);
 }

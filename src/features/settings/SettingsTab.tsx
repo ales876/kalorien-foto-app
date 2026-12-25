@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  backupFileName,
-  exportBackup,
-  importBackup,
-  type ImportResult,
-} from "../../lib/backup";
+import { useLiveData } from "../../hooks/useLiveData";
+import { importBackup, type ImportResult } from "../../lib/backup";
 import { saveSettings } from "../../lib/db";
 import { parseNonNegative, parsePositive } from "../../lib/format";
-import { PALETTES, applyPalette } from "../../lib/palettes";
-import type { FormulaSex, PaletteId, Settings } from "../../lib/types";
+import type { FormulaSex, Settings } from "../../lib/types";
 import { Card } from "../../ui/Card";
 import { Notice, type NoticeKind } from "../../ui/Notice";
 import { Segmented } from "../../ui/Segmented";
 import { IconDownload, IconUpload } from "../../ui/icons";
 import { messageOf } from "../../lib/errors";
+import {
+  daysWithoutBackup,
+  firstEntryDate,
+  saveBackup,
+} from "../../lib/safety";
 import { NumberField } from "../../ui/NumberField";
 
 /** Jede Karte speichert für sich — ein Speichern-Knopf, der zwei Karten
@@ -22,11 +22,10 @@ import { NumberField } from "../../ui/NumberField";
 export function SettingsTab({ settings }: { settings: Settings }) {
   return (
     <>
-      <ApiKeyCard apiKey={settings.apiKey} />
-      <PaletteCard palette={settings.palette} />
       <GoalsCard settings={settings} />
+      <DataCard settings={settings} />
       <BodyCard settings={settings} />
-      <DataCard />
+      <ApiKeyCard apiKey={settings.apiKey} />
     </>
   );
 }
@@ -79,39 +78,6 @@ function ApiKeyCard({ apiKey }: { apiKey: string }) {
       >
         {saved ? "Gespeichert ✓" : "Key speichern"}
       </button>
-    </Card>
-  );
-}
-
-function PaletteCard({ palette }: { palette: PaletteId }) {
-  /** Sofort anwenden, damit die Wirkung direkt sichtbar ist. */
-  async function choose(id: PaletteId) {
-    applyPalette(id);
-    await saveSettings({ palette: id });
-  }
-
-  return (
-    <Card title="Farbe">
-      <div className="palette-grid" role="group" aria-label="Akzentfarbe">
-        {PALETTES.map((option) => (
-          <button
-            type="button"
-            key={option.id}
-            className="palette-option"
-            aria-pressed={palette === option.id}
-            onClick={() => choose(option.id)}
-          >
-            <span
-              className="palette-swatch"
-              style={{ background: option.accent }}
-            />
-            <span className="palette-text">
-              <span className="palette-label">{option.label}</span>
-              <span className="palette-hint">{option.hint}</span>
-            </span>
-          </button>
-        ))}
-      </div>
     </Card>
   );
 }
@@ -262,13 +228,26 @@ function describeImport(result: ImportResult): string {
   const parts = [`${result.entries} Einträge`];
   if (result.measurements > 0) parts.push(`${result.measurements} Messungen`);
   if (result.activities > 0) parts.push(`${result.activities} Aktivitäten`);
+  if (result.settings) parts.push("deine Ziele und Körperdaten");
   if (result.skipped > 0)
     parts.push(`${result.skipped} bereits vorhanden, übersprungen`);
   if (result.invalid > 0) parts.push(`${result.invalid} unlesbar, verworfen`);
   return `Importiert: ${parts.join(", ")}.`;
 }
 
-function DataCard() {
+function backupAge(days: number | null, ever: boolean): string {
+  if (days === null) return "Noch nichts zu sichern.";
+  if (!ever) return "Noch nie gesichert.";
+  if (days === 0) return "Zuletzt gesichert: heute.";
+  return `Zuletzt gesichert: vor ${days} ${days === 1 ? "Tag" : "Tagen"}.`;
+}
+
+function DataCard({ settings }: { settings: Settings }) {
+  const first = useLiveData<string | undefined>(
+    () => firstEntryDate(),
+    [],
+    undefined,
+  );
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{
     kind: NoticeKind;
@@ -276,16 +255,15 @@ function DataCard() {
   } | null>(null);
 
   async function exportData() {
-    const backup = await exportBackup();
-    const blob = new Blob([JSON.stringify(backup, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = backupFileName();
-    link.click();
-    URL.revokeObjectURL(url);
+    setMessage(null);
+    try {
+      await saveBackup();
+    } catch (err) {
+      setMessage({
+        kind: "error",
+        text: messageOf(err, "Sichern fehlgeschlagen."),
+      });
+    }
   }
 
   async function importData(file: File | undefined) {
@@ -307,16 +285,18 @@ function DataCard() {
   }
 
   return (
-    <Card title="Daten">
+    <Card title="Backup">
+      <p className="card-lead">
+        {backupAge(
+          daysWithoutBackup(settings, first),
+          settings.lastBackupAt !== undefined,
+        )}
+      </p>
       {message && <Notice kind={message.kind}>{message.text}</Notice>}
       <div className="stack">
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={exportData}
-        >
+        <button type="button" className="btn" onClick={exportData}>
           <IconDownload size={19} />
-          Backup exportieren
+          Jetzt sichern
         </button>
         <input
           ref={fileInput}
@@ -331,12 +311,13 @@ function DataCard() {
           onClick={() => fileInput.current?.click()}
         >
           <IconUpload size={19} />
-          Backup importieren
+          Backup einspielen
         </button>
       </div>
       <div className="hint">
-        Alles liegt nur auf diesem Gerät. Ein Export ist die einzige Sicherung —
-        bereits vorhandene Einträge werden beim Import übersprungen.
+        Alles liegt nur auf diesem Gerät. Die Datei enthält Einträge, Gewicht,
+        Aktivität, Ziele und Körperdaten, aber nicht den API-Key. Beim
+        Einspielen wird nichts verdoppelt.
       </div>
     </Card>
   );

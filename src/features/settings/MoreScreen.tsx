@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSettings } from "../../hooks/useSettings";
 import { Loading } from "../../ui/Loading";
-import { ScreenHeader } from "../../ui/ScreenHeader";
+import { Hero } from "../../ui/Hero";
 import { Segmented } from "../../ui/Segmented";
 import { APP_VERSION } from "../../version";
 import { EnergyExplainer } from "./EnergyExplainer";
@@ -20,16 +20,14 @@ export function MoreScreen() {
 
   return (
     <div className="screen">
-      <ScreenHeader title="Mehr" />
-
-      <div style={{ marginBottom: 16 }}>
+      <Hero area="more" title="Mehr">
         <Segmented
           label="Bereich"
           options={TABS}
           value={tab}
           onChange={setTab}
         />
-      </div>
+      </Hero>
 
       {!settings ? (
         <Loading label="Einstellungen werden geladen …" />

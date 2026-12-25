@@ -1,5 +1,6 @@
 import { daysBetween, shiftDays, toDateKey } from "./date";
 import { db, type AppDatabase } from "./db";
+import { normalize } from "./localFoods";
 import type { FoodEntry, Meal, NutritionCandidate } from "./types";
 
 /** Wie weit zurück Vorschläge gesucht werden. */
@@ -11,8 +12,11 @@ export interface Suggestion extends NutritionCandidate {
   lastUsed: string;
 }
 
+/** Ohne Nährwerte: Eine Foto-Schätzung liegt jedes Mal etwas anders, und
+ *  dreimal „Müsli" untereinander hilft nicht beim Wählen. Der jüngste
+ *  Eintrag liefert die Werte; die Suche zeigt weiter alle Fassungen. */
 function fingerprint(entry: FoodEntry): string {
-  return `${entry.name}|${entry.brand ?? ""}|${entry.kcalPer100g}`;
+  return `${normalize(entry.name)}|${normalize(entry.brand ?? "")}`;
 }
 
 /** Bewertet die Historie — reine Funktion, damit sie testbar bleibt.
@@ -42,8 +46,8 @@ export function rankSuggestions(
 
   const scored: { score: number; suggestion: Suggestion }[] = [];
   for (const group of groups.values()) {
-    const latest = [...group.entries].sort((a, b) =>
-      b.date.localeCompare(a.date),
+    const latest = [...group.entries].sort(
+      (a, b) => b.date.localeCompare(a.date) || b.timestamp - a.timestamp,
     )[0];
     if (!latest) continue;
     const ageDays = daysBetween(latest.date, today);

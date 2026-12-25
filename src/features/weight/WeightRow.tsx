@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { db, updateMeasurement } from "../../lib/db";
 import { formatDecimal, parsePositive, toInputValue } from "../../lib/format";
 import type { BodyMeasurement } from "../../lib/types";
@@ -6,15 +6,19 @@ import { DeleteButton } from "../../ui/DeleteButton";
 import { NumberField } from "../../ui/NumberField";
 import { IconCheck, IconPencil } from "../../ui/icons";
 
-/** Eine Wiegung als Zeile — im Zeitstrahl und in der Messungsliste.
+/** Eine Wiegung als Zeile — im Zeitstrahl (mit `head`) und in der
+ *  Messungsliste. Im Zeitstrahl steht das Löschen erst im aufgeklappten
+ *  Feld, damit die Station ruhig bleibt.
  *  Der Stift klappt ein Feld auf, mit dem sich der Wert nachträglich
  *  berichtigen lässt; der Zeitstempel der Wiegung bleibt dabei stehen. */
 export function WeightRow({
   measurement,
   label,
+  head,
 }: {
   measurement: BodyMeasurement;
   label: string;
+  head?: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(() =>
@@ -30,6 +34,15 @@ export function WeightRow({
     await updateMeasurement(id, { weightKg: parsed });
     setEditing(false);
   }
+
+  const deleteButton = (
+    <DeleteButton
+      label={`${label} löschen`}
+      onDelete={() =>
+        id !== undefined ? db.measurements.delete(id) : undefined
+      }
+    />
+  );
 
   return (
     <div className="row entry-row" data-expanded={editing}>
@@ -47,11 +60,11 @@ export function WeightRow({
           setEditing((open) => !open);
         }}
       >
-        <span className="row-main">
-          <span className="row-title" style={{ display: "block" }}>
-            {label}
+        {head ?? (
+          <span className="row-main">
+            <span className="row-title">{label}</span>
           </span>
-        </span>
+        )}
         <span className="row-value">
           {measurement.weightKg === undefined
             ? "–"
@@ -61,12 +74,7 @@ export function WeightRow({
           <IconPencil size={16} />
         </span>
       </button>
-      <DeleteButton
-        label={`${label} löschen`}
-        onDelete={() =>
-          id !== undefined ? db.measurements.delete(id) : undefined
-        }
-      />
+      {!head && deleteButton}
 
       <div className="entry-editor" inert={!editing} aria-hidden={!editing}>
         <div className="entry-editor-clip">
@@ -92,14 +100,17 @@ export function WeightRow({
                   onChange={setValue}
                 />
               </div>
-              <button
-                type="submit"
-                className="btn"
-                disabled={parsed === undefined}
-              >
-                <IconCheck size={17} />
-                Fertig
-              </button>
+              <div className="editor-actions">
+                {head && deleteButton}
+                <button
+                  type="submit"
+                  className="btn"
+                  disabled={parsed === undefined}
+                >
+                  <IconCheck size={17} />
+                  Fertig
+                </button>
+              </div>
             </form>
           )}
         </div>

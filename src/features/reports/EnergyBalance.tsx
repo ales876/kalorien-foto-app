@@ -1,23 +1,20 @@
-import { computeEnergyBalance, isBalanceGap } from "../../lib/analysis";
+import {
+  isBalanceGap,
+  type BalanceGap,
+  type EnergyBalance as Balance,
+} from "../../lib/analysis";
 import { formatNumber, formatSigned } from "../../lib/format";
-import type { BodyMeasurement, FoodEntry } from "../../lib/types";
-import { Card } from "../../ui/Card";
 
 /** Der Erhaltungsbedarf — gemessen aus Aufnahme und Gewichtsverlauf,
- *  nicht aus einer Formel geschätzt. */
-export function EnergyBalanceCard({
-  entries,
-  measurements,
-}: {
-  entries: FoodEntry[];
-  measurements: BodyMeasurement[];
-}) {
-  const balance = computeEnergyBalance(entries, measurements);
-
+ *  nicht aus einer Formel geschätzt. Steht im Kopf der Berichte. */
+export function EnergyBalance({ balance }: { balance: Balance | BalanceGap }) {
   return (
-    <Card title="Energiebilanz">
+    <section className="balance" aria-labelledby="energiebilanz">
+      <h2 className="card-title" id="energiebilanz">
+        Energiebilanz
+      </h2>
       {isBalanceGap(balance) ? (
-        <p className="empty">{balance.detail}</p>
+        <p className="balance-lead">{balance.detail}</p>
       ) : (
         <>
           <div className="balance-hero">
@@ -26,10 +23,10 @@ export function EnergyBalanceCard({
             </span>
             <span className="balance-unit">kcal/Tag</span>
           </div>
-          <div className="row-sub balance-lead">
-            Dein rechnerischer Erhaltungsbedarf — abgeleitet aus dem, was du
-            tatsächlich gegessen hast, und deiner Gewichtsentwicklung.
-          </div>
+          <p className="balance-lead">
+            So viel hält dein Gewicht. Gemessen an deinem Essen und dem Trend
+            deiner Wiegungen.
+          </p>
 
           <div className="balance-facts">
             <Fact
@@ -38,7 +35,7 @@ export function EnergyBalanceCard({
               note={`an ${balance.loggedDays} Tagen`}
             />
             <Fact
-              label="Gewicht"
+              label="Gewichtstrend"
               value={`${formatSigned(balance.weightChange)} kg`}
               note={`in ${balance.days} Tagen`}
             />
@@ -48,14 +45,9 @@ export function EnergyBalanceCard({
               note="pro Tag"
             />
           </div>
-
-          <div className="row-sub balance-note">
-            Gerechnet mit rund 7.000 kcal je Kilogramm Körperfett — eine
-            Faustzahl, kein exakter Wert.
-          </div>
         </>
       )}
-    </Card>
+    </section>
   );
 }
 

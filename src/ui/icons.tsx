@@ -61,6 +61,14 @@ function Outline({
 /* ---------- Navigation: gefüllt, je eigene Silhouette ---------- */
 
 /** Teller von oben — runde Silhouette, weißer Rand als Innendetail. */
+export function IconMinus(props: IconProps) {
+  return (
+    <Outline {...props} strokeWidth={2.6}>
+      <path d="M5.5 12h13" />
+    </Outline>
+  );
+}
+
 export function IconToday(props: IconProps) {
   return (
     <Filled {...props}>
@@ -70,7 +78,7 @@ export function IconToday(props: IconProps) {
         cy="12"
         r="6"
         fill="none"
-        stroke="#fff"
+        stroke="var(--icon-hole, #fff)"
         strokeWidth="1.4"
       />
     </Filled>
@@ -83,7 +91,14 @@ export function IconBody(props: IconProps) {
     <Filled {...props}>
       <circle cx="12" cy="4.9" r="3.1" />
       <path d="M12 9.2c3.3 0 5.6 2.1 5.6 5v6.2c0 .9-.7 1.6-1.6 1.6H8c-.9 0-1.6-.7-1.6-1.6v-6.2c0-2.9 2.3-5 5.6-5z" />
-      <rect x="5.6" y="14.1" width="12.8" height="2.6" rx="1.3" fill="#fff" />
+      <rect
+        x="5.6"
+        y="14.1"
+        width="12.8"
+        height="2.6"
+        rx="1.3"
+        fill="var(--icon-hole, #fff)"
+      />
     </Filled>
   );
 }
@@ -207,7 +222,7 @@ export function IconSnack(props: IconProps) {
       <path
         d="M12 7.4V4.6a2.4 2.4 0 0 1 2.4-2.4"
         fill="none"
-        stroke="#fff"
+        stroke="var(--icon-hole, #fff)"
         strokeWidth="1.6"
         strokeLinecap="round"
       />
@@ -226,7 +241,7 @@ export function IconCamera(props: IconProps) {
         cy="13"
         r="4"
         fill="none"
-        stroke="#fff"
+        stroke="var(--icon-hole, #fff)"
         strokeWidth="1.5"
       />
     </Filled>
@@ -237,7 +252,7 @@ export function IconBarcode(props: IconProps) {
   return (
     <Filled {...props}>
       <rect x="2.5" y="4" width="19" height="16" rx="3.5" />
-      <g fill="#fff">
+      <g fill="var(--icon-hole, #fff)">
         <rect x="5.6" y="7.5" width="1.5" height="9" rx="0.75" />
         <rect x="8.6" y="7.5" width="1" height="9" rx="0.5" />
         <rect x="11.1" y="7.5" width="1.8" height="9" rx="0.9" />
@@ -252,7 +267,7 @@ export function IconSearch(props: IconProps) {
   return (
     <Filled {...props}>
       <circle cx="10.8" cy="10.8" r="7.3" />
-      <circle cx="10.8" cy="10.8" r="4" fill="#fff" />
+      <circle cx="10.8" cy="10.8" r="4" fill="var(--icon-hole, #fff)" />
       <rect
         x="15.4"
         y="16.2"
@@ -269,8 +284,11 @@ export function IconImage(props: IconProps) {
   return (
     <Filled {...props}>
       <rect x="2.5" y="4" width="19" height="16" rx="3" />
-      <path d="M5 17.5l4.2-5 3 3.4 2.3-2.6 4.5 4.2z" fill="#fff" />
-      <circle cx="16" cy="9" r="1.8" fill="#fff" />
+      <path
+        d="M5 17.5l4.2-5 3 3.4 2.3-2.6 4.5 4.2z"
+        fill="var(--icon-hole, #fff)"
+      />
+      <circle cx="16" cy="9" r="1.8" fill="var(--icon-hole, #fff)" />
     </Filled>
   );
 }

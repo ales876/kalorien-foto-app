@@ -1,11 +1,14 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSettings } from "../../hooks/useSettings";
-import { shiftDays, weekOf } from "../../lib/date";
+import { dayTitle, shiftDays, toDateKey, weekOf } from "../../lib/date";
 import { db } from "../../lib/db";
 import { groupByDate, sumTotals } from "../../lib/nutrition";
 import type { Activity, BodyMeasurement, FoodEntry } from "../../lib/types";
+import { MacroGoals } from "../../ui/MacroGoals";
 import { Notice } from "../../ui/Notice";
+import { IconChevron } from "../../ui/icons";
+import { BackupReminder } from "./BackupReminder";
 import { DaySummary } from "./DaySummary";
 import { DayTimeline } from "./DayTimeline";
 import { EmptyDay } from "./EmptyDay";
@@ -96,10 +99,13 @@ export function TodayScreen({
     undefined,
   );
   const activity = weekActivities.find((a) => a.date === dateKey);
-  const activityKcal = activity?.kcal;
 
   const byDate = groupByDate(weekEntries);
   const entries = byDate.get(dateKey) ?? [];
+  const totals = sumTotals(entries);
+  const today = toDateKey();
+  const isToday = dateKey === today;
+  const day = dayTitle(dateKey, today);
   const goal = settings?.kcalGoal ?? 2000;
 
   const dayStats: DayStat[] = week.map((date) => {
@@ -123,26 +129,49 @@ export function TodayScreen({
       data-editing={editingId !== null}
       onClick={collapseIfOutside}
     >
-      <WeekStrip
-        days={dayStats}
-        selected={dateKey}
-        onSelect={selectDate}
-        onShiftWeek={(delta) => selectDate(shiftDays(dateKey, delta * 7))}
-      />
+      <header className="hero hero-today">
+        <div className="day-head">
+          <div aria-live="polite">
+            <h1 className="hero-title">{day.title}</h1>
+            <p className="day-date">{day.date}</p>
+          </div>
+          {!isToday && (
+            <button
+              type="button"
+              className="pill"
+              onClick={() => selectDate(today)}
+            >
+              Zu heute
+              <IconChevron size={15} />
+            </button>
+          )}
+        </div>
+        <WeekStrip
+          days={dayStats}
+          selected={dateKey}
+          onSelect={selectDate}
+          onShiftWeek={(delta) => selectDate(shiftDays(dateKey, delta * 7))}
+        />
+        <DaySummary
+          kcal={totals.kcal}
+          goal={goal}
+          activityKcal={activity?.kcal}
+        />
+      </header>
 
       {hint && <Notice kind="success">{hint}</Notice>}
 
       <div className="day-content" key={dateKey} data-direction={direction}>
-        <DaySummary
-          totals={sumTotals(entries)}
-          goal={goal}
-          macroGoals={{
+        <MacroGoals
+          totals={totals}
+          goals={{
             protein: settings?.proteinGoal ?? 0,
             carbs: settings?.carbsGoal ?? 0,
             fat: settings?.fatGoal ?? 0,
           }}
-          activityKcal={activityKcal}
         />
+
+        {isToday && settings && <BackupReminder settings={settings} />}
 
         {entries.length === 0 &&
         !activity &&

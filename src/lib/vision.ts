@@ -1,4 +1,5 @@
 import Anthropic, {
+  AnthropicError,
   APIConnectionError,
   APIError,
   AuthenticationError,
@@ -99,7 +100,8 @@ export async function analyzePhoto(
   try {
     const response = await client.messages.parse({
       model: VISION_MODEL,
-      max_tokens: 4096,
+      // Zählt das Nachdenken mit: zu knapp, und die Antwort bricht ab.
+      max_tokens: 8192,
       output_config: {
         format: zodOutputFormat(analysisSchema),
         effort: "medium",
@@ -141,7 +143,7 @@ export async function analyzePhoto(
         fatPer100g: clampNonNegative(item.fat_per_100g),
         suggestedGrams: Math.max(1, Math.round(clampNonNegative(item.grams))),
         source: "photo",
-        unit: guessUnit(item.name),
+        unit: guessUnit(item.name, "", item.kcal_per_100g),
         confidence: item.confidence,
       })),
     };
@@ -163,6 +165,10 @@ export async function analyzePhoto(
       throw new VisionError(
         `API-Fehler (${error.status ?? "?"}): ${error.message}`,
       );
+    }
+    // Abgeschnittene Antwort: Das SDK meldet das auf Englisch.
+    if (error instanceof AnthropicError) {
+      throw new VisionError("Die Antwort des Modells war nicht lesbar.");
     }
     throw error;
   }

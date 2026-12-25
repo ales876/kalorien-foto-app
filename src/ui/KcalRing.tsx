@@ -1,15 +1,16 @@
-/** Fortschrittsring für die Tageskalorien. Füllt sich bis zum Ziel und
+/** Fortschrittsring für die Tageskalorien. Skaliert mit seinem Rahmen;
+ *  `size` ist nur das Maß, in dem gezeichnet wird. Füllt sich bis zum Ziel und
  *  bleibt bei Überschreitung sichtbar voll; über 105 % wird er rot. */
 export function KcalRing({
   value,
   goal,
-  size = 92,
-  stroke = 9,
+  size,
+  stroke,
 }: {
   value: number;
   goal: number;
-  size?: number;
-  stroke?: number;
+  size: number;
+  stroke: number;
 }) {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -17,13 +18,17 @@ export function KcalRing({
   const over = goal > 0 && value > goal * 1.05;
 
   return (
-    <svg className="kcal-ring" width={size} height={size} aria-hidden="true">
+    <svg
+      className="kcal-ring"
+      viewBox={`0 0 ${size} ${size}`}
+      aria-hidden="true"
+    >
       <circle
         cx={size / 2}
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="var(--surface-sunken)"
+        stroke="var(--track)"
         strokeWidth={stroke}
       />
       <circle
@@ -31,7 +36,7 @@ export function KcalRing({
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke={over ? "var(--danger)" : "var(--tertiary)"}
+        stroke={over ? "var(--over)" : "var(--progress)"}
         strokeWidth={stroke}
         strokeLinecap="round"
         strokeDasharray={circumference}

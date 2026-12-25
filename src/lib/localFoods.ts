@@ -75,7 +75,7 @@ export function toCandidate(
     suggestedGrams: 100,
     barcode: entry.c,
     source,
-    unit: guessUnit(entry.n, entry.b),
+    unit: guessUnit(entry.n, entry.b, entry.k),
   };
   if (entry.b) candidate.brand = entry.b;
   return candidate;

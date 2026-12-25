@@ -1,9 +1,4 @@
-import {
-  formatDateKey,
-  longDate,
-  toDateKey,
-  weekdayShort,
-} from "../../lib/date";
+import { formatDateKey, toDateKey, weekdayShort } from "../../lib/date";
 import { IconBack, IconChevron } from "../../ui/icons";
 
 export interface DayStat {
@@ -14,7 +9,7 @@ export interface DayStat {
   hasData: boolean;
 }
 
-/** Wochenleiste als Kopfzeile: jeder Tag ein Ring, der zeigt, wie weit
+/** Wochenleiste im Kopf: jeder Tag ein Ring, der zeigt, wie weit
  *  das Tagesziel gefüllt war. Antippen wechselt den Tag, Pfeile blättern
  *  Wochen, künftige Tage sind ausgegraut. */
 export function WeekStrip({
@@ -32,10 +27,7 @@ export function WeekStrip({
   const lastDay = days[days.length - 1]?.date ?? selected;
 
   return (
-    <header className="weekstrip">
-      <div className="week-label" aria-live="polite">
-        {selected === today ? "Heute" : longDate(selected)}
-      </div>
+    <div className="weekstrip">
       <div className="week-row">
         <button
           type="button"
@@ -43,7 +35,7 @@ export function WeekStrip({
           onClick={() => onShiftWeek(-1)}
           aria-label="Vorherige Woche"
         >
-          <IconBack size={18} />
+          <IconBack size={20} />
         </button>
 
         <div className="week-days">
@@ -66,14 +58,14 @@ export function WeekStrip({
           disabled={lastDay >= today}
           aria-label="Nächste Woche"
         >
-          <IconChevron size={18} />
+          <IconChevron size={20} />
         </button>
       </div>
-    </header>
+    </div>
   );
 }
 
-const RADIUS = 15.75; // 34 px Ring, 2,5 px stark
+const RADIUS = 17.5; // 38 px Ring, 3 px stark
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 function DayButton({
@@ -104,28 +96,28 @@ function DayButton({
       onClick={() => onSelect(day.date)}
     >
       <span className="week-circle">
-        <svg width="34" height="34" aria-hidden="true">
+        <svg width="38" height="38" aria-hidden="true">
           {day.hasData && (
             <>
               <circle
-                cx="17"
-                cy="17"
+                cx="19"
+                cy="19"
                 r={RADIUS}
                 fill="none"
-                stroke="var(--surface-sunken)"
-                strokeWidth="2.5"
+                stroke="var(--track)"
+                strokeWidth="3"
               />
               <circle
-                cx="17"
-                cy="17"
+                cx="19"
+                cy="19"
                 r={RADIUS}
                 fill="none"
-                stroke={over ? "var(--danger)" : "var(--tertiary)"}
-                strokeWidth="2.5"
+                stroke={over ? "var(--over)" : "var(--progress)"}
+                strokeWidth="3"
                 strokeLinecap="round"
                 strokeDasharray={CIRCUMFERENCE}
                 strokeDashoffset={CIRCUMFERENCE * (1 - ratio)}
-                transform="rotate(-90 17 17)"
+                transform="rotate(-90 19 19)"
               />
             </>
           )}

@@ -18,8 +18,9 @@ import {
   AXIS_STYLE,
   CHART_MARGIN,
   GRID_COLOR,
-  MUTED_COLOR,
+  INK_COLOR,
   TOOLTIP_PROPS,
+  roundTicks,
 } from "./chartStyle";
 
 /** Balken zeigen die Aufnahme, die gestufte Linie das Tagesbudget:
@@ -81,8 +82,18 @@ export function KcalChart({
                 dataKey="label"
                 tick={AXIS_STYLE}
                 interval="preserveStartEnd"
+                minTickGap={28}
+                axisLine={false}
+                tickLine={false}
               />
-              <YAxis tick={AXIS_STYLE} domain={[0, axisMax]} />
+              <YAxis
+                tick={AXIS_STYLE}
+                domain={[0, axisMax]}
+                ticks={roundTicks([0, axisMax], [500, 1000, 2000])}
+                tickFormatter={(v: number) => formatNumber(v)}
+                axisLine={false}
+                tickLine={false}
+              />
               <Tooltip
                 {...TOOLTIP_PROPS}
                 formatter={(value, name) => [
@@ -96,8 +107,8 @@ export function KcalChart({
                     key={day.date}
                     fill={
                       day.kcal > day.budget * 1.05
-                        ? "var(--danger)"
-                        : "var(--tertiary)"
+                        ? "var(--over)"
+                        : "var(--progress)"
                     }
                   />
                 ))}
@@ -106,9 +117,9 @@ export function KcalChart({
                 type="stepAfter"
                 dataKey="budget"
                 name="budget"
-                stroke={MUTED_COLOR}
-                strokeWidth={1.5}
-                strokeDasharray="4 4"
+                stroke={INK_COLOR}
+                strokeWidth={1.8}
+                strokeDasharray="5 3"
                 dot={false}
                 isAnimationActive={false}
               />

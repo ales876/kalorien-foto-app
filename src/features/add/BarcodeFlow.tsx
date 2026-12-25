@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { messageOf } from "../../lib/errors";
+import { findHistoryByBarcode } from "../../lib/history";
 import { findByBarcode } from "../../lib/localFoods";
-import { lookupBarcode } from "../../lib/openfoodfacts";
+import {
+  lookupBarcode,
+  MissingNutrimentsError,
+  ProductNotFoundError,
+} from "../../lib/openfoodfacts";
 import type { NutritionCandidate } from "../../lib/types";
 import { Loading } from "../../ui/Loading";
 import { Notice } from "../../ui/Notice";
 import { ConfirmStep } from "./ConfirmStep";
+import { ManualFlow } from "./ManualFlow";
 
 const READER_ID = "reader";
 
@@ -36,33 +42,63 @@ async function stopSafely(scanner: Html5Qrcode | null): Promise<void> {
   }
 }
 
-export function BarcodeFlow({
+/** Eigene Einträge zuerst, dann der mitgelieferte Index, dann das Netz. */
+async function findProduct(barcode: string): Promise<NutritionCandidate> {
+  return (
+    (await findHistoryByBarcode(barcode).catch(() => null)) ??
+    (await findByBarcode(barcode).catch(() => null)) ??
+    (await lookupBarcode(barcode))
+  );
+}
+
+/** Jeder neue Scan hängt den Scanner frisch ein — die Bibliothek lässt
+ *  sich nach dem Anhalten nicht verlässlich weiterverwenden. */
+export function BarcodeFlow(props: { date: string; onSaved: () => void }) {
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <Scanner
+      key={attempt}
+      {...props}
+      onRescan={() => setAttempt(attempt + 1)}
+    />
+  );
+}
+
+function Scanner({
   date,
   onSaved,
+  onRescan,
 }: {
   date: string;
   onSaved: () => void;
+  onRescan: () => void;
 }) {
   const handledRef = useRef(false);
   const [status, setStatus] = useState<"scanning" | "loading" | "done">(
     "scanning",
   );
   const [error, setError] = useState("");
+  const [barcode, setBarcode] = useState("");
+  /** Produktname, falls bekannt — `null`, solange die Suche nicht am
+   *  Produkt gescheitert ist. */
+  const [unknown, setUnknown] = useState<string | null>(null);
+  const [manual, setManual] = useState(false);
   const [candidate, setCandidate] = useState<NutritionCandidate | null>(null);
 
   useEffect(() => {
     let disposed = false;
     let scanner: Html5Qrcode | null = null;
 
-    async function handleBarcode(barcode: string) {
+    async function handleBarcode(code: string) {
       await stopSafely(scanner);
       if (disposed) return;
       setStatus("loading");
+      setBarcode(code);
       try {
-        // Lokaler Index zuerst — trifft bei gängigen Produkten sofort.
-        const local = await findByBarcode(barcode).catch(() => null);
-        setCandidate(local ?? (await lookupBarcode(barcode)));
+        setCandidate(await findProduct(code));
       } catch (err) {
+        if (err instanceof MissingNutrimentsError) setUnknown(err.productName);
+        else if (err instanceof ProductNotFoundError) setUnknown("");
         setError(messageOf(err, "Produkt konnte nicht geladen werden."));
       } finally {
         if (!disposed) setStatus("done");
@@ -117,11 +153,41 @@ export function BarcodeFlow({
       <ConfirmStep candidates={[candidate]} date={date} onSaved={onSaved} />
     );
 
+  if (manual)
+    return (
+      <ManualFlow
+        initialName={unknown ?? ""}
+        barcode={barcode}
+        date={date}
+        onSaved={onSaved}
+      />
+    );
+
   const scanning = status === "scanning" && !error;
 
   return (
     <>
-      {error && <Notice>{error}</Notice>}
+      {error && (
+        <div className="stack">
+          <Notice kind={unknown === null ? "error" : "info"}>{error}</Notice>
+          {barcode && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setManual(true)}
+            >
+              Selbst anlegen
+            </button>
+          )}
+          <button
+            type="button"
+            className={barcode ? "btn btn-secondary" : "btn"}
+            onClick={onRescan}
+          >
+            {barcode ? "Nochmal scannen" : "Nochmal versuchen"}
+          </button>
+        </div>
+      )}
       {status === "loading" && <Loading label="Produkt wird geladen …" />}
       <div id={READER_ID} hidden={!scanning} />
       {scanning && (

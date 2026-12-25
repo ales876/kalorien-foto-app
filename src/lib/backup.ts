@@ -1,17 +1,27 @@
 import { z } from "zod";
-import { db, upsertActivity, upsertMeasurement, type AppDatabase } from "./db";
 import {
+  db,
+  getSettings,
+  saveSettings,
+  upsertActivity,
+  upsertMeasurement,
+  type AppDatabase,
+} from "./db";
+import {
+  DEFAULT_SETTINGS,
   ENTRY_SOURCES,
   MEAL_IDS,
   type Activity,
   type BodyMeasurement,
   type FoodEntry,
+  type Settings,
 } from "./types";
 import { APP_VERSION } from "../version";
 
 /** Backup-Dateien sind fremde Eingabe: alles wird geprüft, unbekannte
  *  Felder werden verworfen, kaputte Datensätze übersprungen. */
 const entrySchema = z.object({
+  id: z.number().optional().catch(undefined),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   timestamp: z.number().optional(),
   meal: z.enum(MEAL_IDS).catch("snack"),
@@ -31,6 +41,7 @@ const entrySchema = z.object({
 const measurementSchema = z
   .object({
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    timestamp: z.number().optional().catch(undefined),
     weightKg: z.number().positive().optional(),
     waistCm: z.number().positive().optional(),
   })
@@ -38,11 +49,39 @@ const measurementSchema = z
 
 const activitySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  timestamp: z.number().optional().catch(undefined),
   kcal: z.number().nonnegative(),
 });
 
+const goal = z.number().nonnegative().optional().catch(undefined);
+
+/** Ziele und Körperdaten. Der API-Key steht bewusst nicht in der Datei:
+ *  sie landet in iCloud oder in einer Mail. */
+const settingsSchema = z
+  .object({
+    kcalGoal: goal,
+    proteinGoal: goal,
+    carbsGoal: goal,
+    fatGoal: goal,
+    heightCm: z.number().positive().optional().catch(undefined),
+    age: z.number().positive().optional().catch(undefined),
+    sex: z.enum(["m", "w"]).optional().catch(undefined),
+  })
+  .optional()
+  .catch(undefined);
+
+const GOAL_KEYS = ["kcalGoal", "proteinGoal", "carbsGoal", "fatGoal"] as const;
+const BODY_KEYS = ["heightCm", "age", "sex"] as const;
+
+type BackupSettings = Pick<
+  Settings,
+  (typeof GOAL_KEYS)[number] | (typeof BODY_KEYS)[number]
+>;
+
 const backupSchema = z.object({
   version: z.string().optional(),
+  exportedAt: z.string().optional().catch(undefined),
+  settings: settingsSchema,
   entries: z.array(z.unknown()).default([]),
   measurements: z.array(z.unknown()).default([]),
   activities: z.array(z.unknown()).default([]),
@@ -54,6 +93,7 @@ export interface BackupFile {
   entries: FoodEntry[];
   measurements: BodyMeasurement[];
   activities: Activity[];
+  settings: BackupSettings;
 }
 
 export interface ImportResult {
@@ -62,15 +102,18 @@ export interface ImportResult {
   activities: number;
   skipped: number;
   invalid: number;
+  /** Ziele oder Körperdaten aus der Datei übernommen. */
+  settings: boolean;
 }
 
 export async function exportBackup(
   database: AppDatabase = db,
 ): Promise<BackupFile> {
-  const [entries, measurements, activities] = await Promise.all([
+  const [entries, measurements, activities, settings] = await Promise.all([
     database.entries.toArray(),
     database.measurements.toArray(),
     database.activities.toArray(),
+    getSettings(database),
   ]);
   return {
     version: APP_VERSION,
@@ -78,6 +121,15 @@ export async function exportBackup(
     entries,
     measurements,
     activities,
+    settings: {
+      kcalGoal: settings.kcalGoal,
+      proteinGoal: settings.proteinGoal,
+      carbsGoal: settings.carbsGoal,
+      fatGoal: settings.fatGoal,
+      heightCm: settings.heightCm,
+      age: settings.age,
+      sex: settings.sex,
+    },
   };
 }
 
@@ -92,6 +144,75 @@ export function entryFingerprint(
   entry: Pick<FoodEntry, "date" | "name" | "grams" | "kcalPer100g">,
 ): string {
   return `${entry.date}|${entry.name}|${entry.grams}|${entry.kcalPer100g}`;
+}
+
+type ParsedEntry = z.infer<typeof entrySchema>;
+
+/** Welche Einträge der Datei fehlen auf dem Gerät?
+ *
+ *  Zwei gleiche Kaffees am selben Tag sind zwei Einträge, derselbe Kaffee
+ *  aus einem zweiten Import ist einer. Deshalb wird gezählt statt nur
+ *  nachgesehen: Stehen in der Datei zwei und auf dem Gerät einer, fehlt
+ *  genau einer. Innerhalb der Datei unterscheidet die ID, ersatzweise der
+ *  Zeitstempel; Zeilen ohne beides gelten als dieselbe. */
+export function missingEntries(
+  fromFile: readonly ParsedEntry[],
+  existing: readonly FoodEntry[],
+): ParsedEntry[] {
+  const stock = new Map<string, FoodEntry[]>();
+  for (const entry of existing) {
+    const key = entryFingerprint(entry);
+    stock.set(key, [...(stock.get(key) ?? []), entry]);
+  }
+
+  const groups = new Map<string, Map<string, ParsedEntry>>();
+  for (const entry of fromFile) {
+    const key = entryFingerprint(entry);
+    const group = groups.get(key) ?? new Map<string, ParsedEntry>();
+    const token =
+      entry.id !== undefined
+        ? `id${entry.id}`
+        : entry.timestamp !== undefined
+          ? `t${entry.timestamp}`
+          : "";
+    if (!group.has(token)) group.set(token, entry);
+    groups.set(key, group);
+  }
+
+  const missing: ParsedEntry[] = [];
+  for (const [key, group] of groups) {
+    if (group.size > 1) group.delete("");
+    const present = stock.get(key) ?? [];
+    const stamps = new Set(present.map((entry) => entry.timestamp));
+    // Zeitgleiche zuerst abhaken: So fehlt am Ende der richtige.
+    const candidates = [...group.values()].sort(
+      (a, b) =>
+        Number(stamps.has(b.timestamp ?? NaN)) -
+        Number(stamps.has(a.timestamp ?? NaN)),
+    );
+    missing.push(...candidates.slice(present.length));
+  }
+  return missing;
+}
+
+/** Übernimmt Ziele und Körperdaten nur dort, wo auf dem Gerät noch die
+ *  Standardwerte stehen — ein altes Backup soll eigene Werte nicht
+ *  zurückdrehen. */
+function settingsPatch(
+  fromFile: z.infer<typeof settingsSchema>,
+  current: Settings,
+): Partial<Settings> {
+  const patch: Partial<Settings> = {};
+  if (!fromFile) return patch;
+  for (const keys of [GOAL_KEYS, BODY_KEYS]) {
+    if (keys.some((key) => current[key] !== DEFAULT_SETTINGS[key])) continue;
+    for (const key of keys) {
+      const value = fromFile[key];
+      if (value !== undefined && value !== current[key])
+        Object.assign(patch, { [key]: value });
+    }
+  }
+  return patch;
 }
 
 function collect<T>(
@@ -139,38 +260,28 @@ export async function importBackup(
   }
 
   const existing = await database.entries.toArray();
-  const known = new Set(existing.map(entryFingerprint));
-  let skipped = 0;
-  const toAdd: FoodEntry[] = [];
+  const missing = missingEntries(entries.valid, existing);
+  const skipped = entries.valid.length - missing.length;
   // Übernommene Tagessummen gibt es je Tag nur einmal: kommt eine neue
   // Summe für einen Tag, ersetzt sie die alte statt sich dazuzuaddieren.
-  const toReplace: number[] = [];
-  for (const entry of entries.valid) {
-    const key = entryFingerprint(entry);
-    if (known.has(key)) {
-      skipped++;
-      continue;
-    }
-    if (entry.source === "import") {
-      for (const old of existing) {
-        if (
-          old.source === "import" &&
-          old.date === entry.date &&
-          old.name === entry.name &&
-          old.id !== undefined
-        ) {
-          toReplace.push(old.id);
-        }
-      }
-    }
-    known.add(key);
-    // Fremde IDs nicht übernehmen — Dexie vergibt eigene.
-    toAdd.push({
-      ...entry,
-      source: entry.source as FoodEntry["source"],
-      timestamp: entry.timestamp ?? Date.now(),
-    });
-  }
+  const toReplace = existing
+    .filter(
+      (old) =>
+        old.source === "import" &&
+        missing.some(
+          (entry) =>
+            entry.source === "import" &&
+            entry.date === old.date &&
+            entry.name === old.name,
+        ),
+    )
+    .flatMap((old) => (old.id === undefined ? [] : [old.id]));
+  // Fremde IDs nicht übernehmen — Dexie vergibt eigene.
+  const toAdd = missing.map(({ id: _drop, ...entry }): FoodEntry => ({
+    ...entry,
+    source: entry.source as FoodEntry["source"],
+    timestamp: entry.timestamp ?? Date.now(),
+  }));
 
   await database.transaction(
     "rw",
@@ -181,9 +292,19 @@ export async function importBackup(
       for (const m of measurements.valid)
         await upsertMeasurement(m.date, m, database);
       for (const a of activities.valid)
-        await upsertActivity(a.date, a.kcal, database);
+        await upsertActivity(a.date, a.kcal, database, a.timestamp);
     },
   );
+
+  const current = await getSettings(database);
+  const patch = settingsPatch(parsed.data.settings, current);
+  const settings = Object.keys(patch).length > 0;
+  // Die Datei selbst ist eine Sicherung: auf einem neuen Gerät nicht
+  // sofort an die nächste erinnern.
+  const exportedAt = Date.parse(parsed.data.exportedAt ?? "");
+  if (Number.isFinite(exportedAt) && exportedAt > (current.lastBackupAt ?? 0))
+    patch.lastBackupAt = Math.min(exportedAt, Date.now());
+  if (Object.keys(patch).length > 0) await saveSettings(patch, database);
 
   return {
     entries: toAdd.length,
@@ -191,5 +312,6 @@ export async function importBackup(
     activities: activities.valid.length,
     skipped,
     invalid,
+    settings,
   };
 }

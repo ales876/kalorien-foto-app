@@ -110,10 +110,15 @@ const DRINK_WORDS = [
 ];
 const DRINK_PATTERNS = [/\bml\b/, /\d\s*[,.]?\d*\s*l\b/, /\bliter\b/];
 
+/** So energiereich ist kein Getränk, auch kein Likör: „Vollmilch" über
+ *  dieser Grenze ist Schokolade, „Kakao" ist Pulver. */
+const MAX_DRINK_KCAL = 350;
+
 /** Getränke werden in ml geführt. Erkannt wird über den Namen — der
- *  Produktindex kennt keine Kategorien. Grenzfälle (Suppe, Joghurt-
+ *  Produktindex kennt keine Kategorien — und über die Energiedichte. Grenzfälle (Suppe, Joghurt-
  *  Drink) laufen bewusst als Getränk, weil man sie abmisst, nicht wiegt. */
-export function guessUnit(name: string, brand = ""): Unit {
+export function guessUnit(name: string, brand = "", kcalPer100g = 0): Unit {
+  if (kcalPer100g > MAX_DRINK_KCAL) return "g";
   const text = `${name} ${brand}`.toLowerCase();
   if (DRINK_PATTERNS.some((p) => p.test(text))) return "ml";
   const words = text.split(/[^a-zäöüß]+/);
@@ -126,8 +131,22 @@ export function guessUnit(name: string, brand = ""): Unit {
     : "g";
 }
 
-export function unitOf(item: { unit?: Unit | undefined }): Unit {
-  return item.unit ?? "g";
+/** Die Energiedichte geht vor: Früher falsch als ml gespeicherte
+ *  Einträge (Vollmilchschokolade) zeigen so auch wieder Gramm. */
+export function unitOf(item: {
+  unit?: Unit | undefined;
+  kcalPer100g: number;
+}): Unit {
+  return item.kcalPer100g > MAX_DRINK_KCAL ? "g" : (item.unit ?? "g");
+}
+
+/** Einheit eines Treffers, der noch keine mitbringt. */
+export function candidateUnit(candidate: NutritionCandidate): Unit {
+  const { name, brand, kcalPer100g } = candidate;
+  return unitOf({
+    kcalPer100g,
+    unit: candidate.unit ?? guessUnit(name, brand, kcalPer100g),
+  });
 }
 
 export function candidateToEntry(
@@ -151,7 +170,7 @@ export function candidateToEntry(
   if (candidate.brand) entry.brand = candidate.brand;
   if (candidate.barcode) entry.barcode = candidate.barcode;
   if (candidate.thumb) entry.thumb = candidate.thumb;
-  entry.unit = candidate.unit ?? guessUnit(candidate.name, candidate.brand);
+  entry.unit = candidateUnit(candidate);
   return entry;
 }
 

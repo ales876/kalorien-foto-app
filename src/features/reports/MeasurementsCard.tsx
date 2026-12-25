@@ -13,7 +13,7 @@ export function MeasurementsCard({
     .slice(0, 14);
 
   return (
-    <Card title="Letzte Messungen">
+    <Card title="Letzte Messungen" className="card-plain">
       {recent.length === 0 ? (
         <p className="empty">
           Noch nichts erfasst — über das Plus unter „Gewicht".

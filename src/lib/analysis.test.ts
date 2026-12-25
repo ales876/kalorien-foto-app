@@ -46,6 +46,24 @@ describe("computeEnergyBalance", () => {
     expect(Math.round(result.maintenance)).toBe(2316);
   });
 
+  it("lässt sich von einem Kilo Wasser am letzten Tag nicht umwerfen", () => {
+    const entries = days.map((d) => day(d, 1650));
+    const measured = (extra: number) => {
+      const measurements = days
+        .filter((_, i) => i % 2 === 0)
+        .map((date, i, all) => ({
+          date,
+          timestamp: 0,
+          weightKg: 82 - i * 0.128 + (i === all.length - 1 ? extra : 0),
+        }));
+      const result = computeEnergyBalance(entries, measurements, today);
+      return isBalanceGap(result) ? NaN : result.maintenance;
+    };
+    expect(measured(0)).toBeCloseTo(2098, 0);
+    // Erste gegen letzte Wiegung ergäbe hier rund 270 kcal weniger.
+    expect(Math.abs(measured(1) - measured(0))).toBeLessThan(40);
+  });
+
   it("nennt, was fehlt, statt etwas zu behaupten", () => {
     expect(
       computeEnergyBalance(

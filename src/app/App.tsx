@@ -1,9 +1,8 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useSettings } from "../hooks/useSettings";
-import { toDateKey } from "../lib/date";
+import { useToday } from "../hooks/useToday";
 import { withReloadOnFailure } from "../lib/lazyImport";
-import { applyPalette } from "../lib/palettes";
 import { AddSheet } from "../features/add/AddSheet";
 import { ImportRoute } from "../features/import/ImportRoute";
 import { MoreScreen } from "../features/settings/MoreScreen";
@@ -12,6 +11,7 @@ import { Loading } from "../ui/Loading";
 import { IconPlus } from "../ui/icons";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { TabBar } from "./TabBar";
+import { useAreaColor } from "./useAreaColor";
 
 // Recharts ist der größte Brocken im Bundle — erst laden, wenn die
 // Berichte wirklich geöffnet werden.
@@ -29,20 +29,24 @@ export function App() {
   const [addOpen, setAddOpen] = useState(false);
   // Der gewählte Tag lebt hier, damit das Plus auf den Tag einträgt, der
   // gerade angezeigt wird — nicht stur auf heute.
-  const [dateKey, setDateKey] = useState(toDateKey);
+  // Die Wahl gilt nur für den Tag, an dem sie getroffen wurde: am nächsten
+  // Morgen steht wieder „Heute" da.
+  const today = useToday();
+  const [selection, setSelection] = useState({ date: today, on: today });
+  // Beim Öffnen des Dialogs festgehalten: Wer um 23:58 anfängt, trägt
+  // auch um 00:01 noch auf den alten Tag ein.
+  const [addDate, setAddDate] = useState(today);
+  const dateKey = selection.on === today || addOpen ? selection.date : today;
+  const selectDate = (date: string) => setSelection({ date, on: today });
 
-  useEffect(() => {
-    const palette = settings?.palette;
-    applyPalette(palette);
-    // Wechselt das System zwischen Hell und Dunkel, die Tönungen neu setzen.
-    const query = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => applyPalette(palette);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, [settings?.palette]);
+  useAreaColor(location.pathname);
 
   const closeAdd = useCallback(() => setAddOpen(false), []);
-  const targetDate = location.pathname === "/heute" ? dateKey : toDateKey();
+
+  function openAdd() {
+    setAddDate(location.pathname === "/heute" ? dateKey : today);
+    setAddOpen(true);
+  }
 
   return (
     <div className="app">
@@ -52,7 +56,7 @@ export function App() {
           <Route
             path="/heute"
             element={
-              <TodayScreen dateKey={dateKey} onDateChange={setDateKey} />
+              <TodayScreen dateKey={dateKey} onDateChange={selectDate} />
             }
           />
           <Route
@@ -78,17 +82,17 @@ export function App() {
           type="button"
           className="fab"
           data-hidden={addOpen}
-          onClick={() => setAddOpen(true)}
+          onClick={openAdd}
           aria-label="Eintrag hinzufügen"
         >
           <IconPlus size={26} />
         </button>
 
-        <TabBar />
+        <TabBar onToday={() => selectDate(today)} />
 
         <AddSheet
           open={addOpen}
-          date={targetDate}
+          date={addDate}
           apiKey={settings?.apiKey ?? ""}
           onClose={closeAdd}
         />

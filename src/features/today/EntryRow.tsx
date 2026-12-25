@@ -2,8 +2,6 @@ import { useState } from "react";
 import { formatNumber } from "../../lib/format";
 import { entryTotals, unitOf } from "../../lib/nutrition";
 import type { FoodEntry } from "../../lib/types";
-import { SOURCE_ICONS } from "../../ui/mealIcons";
-import { IconSearchLine } from "../../ui/icons";
 import { EntryEditor } from "./EntryEditor";
 
 const FLASH_WINDOW_MS = 3000;
@@ -18,9 +16,6 @@ export function EntryRow({
   onToggle: (id: number | null) => void;
 }) {
   const totals = entryTotals(entry);
-  // Importdateien sind fremde Eingabe — eine unbekannte Quelle darf die
-  // Anzeige nicht zum Absturz bringen.
-  const SourceIcon = SOURCE_ICONS[entry.source] ?? IconSearchLine;
   // Frisch gespeicherte Zeilen blitzen kurz auf, wie in Things nach dem
   // Anlegen einer Aufgabe. Einmal beim Einhängen entschieden.
   const [isNew] = useState(
@@ -35,21 +30,15 @@ export function EntryRow({
         aria-expanded={expanded}
         onClick={() => onToggle(expanded ? null : (entry.id ?? null))}
       >
-        {entry.thumb ? (
+        {entry.thumb && (
           <img
             className="entry-thumb"
             src={`data:image/jpeg;base64,${entry.thumb}`}
             alt=""
           />
-        ) : (
-          <span className="entry-source">
-            <SourceIcon size={17} />
-          </span>
         )}
         <span className="row-main">
-          <span className="row-title" style={{ display: "block" }}>
-            {entry.name}
-          </span>
+          <span className="entry-title">{entry.name}</span>
           <span className="row-sub entry-meta">
             <span className="entry-origin">
               {entry.brand ? `${entry.brand} · ` : ""}

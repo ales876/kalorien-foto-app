@@ -2,9 +2,9 @@ import { formatNumber } from "../lib/format";
 import type { Totals } from "../lib/nutrition";
 
 const MACROS = [
-  { key: "protein", short: "P", label: "Proteine", color: "var(--protein)" },
-  { key: "carbs", short: "KH", label: "Kohlenhydrate", color: "var(--carbs)" },
-  { key: "fat", short: "F", label: "Fett", color: "var(--fat)" },
+  { key: "protein", label: "Proteine", color: "var(--protein)" },
+  { key: "carbs", label: "Kohlenhydrate", color: "var(--carbs)" },
+  { key: "fat", label: "Fett", color: "var(--fat)" },
 ] as const;
 
 export interface MacroGoalValues {
@@ -13,8 +13,9 @@ export interface MacroGoalValues {
   fat: number;
 }
 
-/** Makros als Fortschritt gegen die Tagesziele: Kürzel mittig über der
- *  Zahl, darunter ein dünner Balken. Über dem Ziel färbt er sich rot. */
+/** Makros als Fortschritt gegen die Tagesziele: je Nährstoff eine Karte
+ *  mit Name, Zahl und Balken. Über dem Ziel färbt er sich rot —
+ *  außer bei Protein, dort ist mehr kein Fehler. */
 export function MacroGoals({
   totals,
   goals,
@@ -29,12 +30,16 @@ export function MacroGoals({
         const goal = goals[macro.key];
         const ratio = goal > 0 ? value / goal : 0;
         return (
-          <div className="macro-goal" key={macro.key} data-over={ratio > 1.05}>
+          <div
+            className="macro-goal"
+            key={macro.key}
+            data-over={macro.key !== "protein" && ratio > 1.05}
+          >
             <span className="macro-goal-label" aria-hidden="true">
-              {macro.short}
+              {macro.label}
             </span>
             <span className="macro-goal-value">
-              {formatNumber(value)} <span>/ {formatNumber(goal)} g</span>
+              <b>{formatNumber(value)}</b> / {formatNumber(goal)} g
             </span>
             <div
               className="macro-track"

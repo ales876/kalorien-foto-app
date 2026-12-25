@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { withReloadOnFailure } from "../../lib/lazyImport";
 import type { NutritionCandidate } from "../../lib/types";
 import { Loading } from "../../ui/Loading";
@@ -22,13 +22,26 @@ export function PhotoFlow({
   const libraryInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Bleibt nach einem Fehler stehen: iOS legt Aufnahmen aus einer Web-App
+  // nicht in „Fotos" ab, und der Teller ist dann oft schon leer.
+  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [result, setResult] = useState<{
     candidates: NutritionCandidate[];
     notes: string;
   } | null>(null);
 
-  async function handleFile(file: File | undefined) {
+  useEffect(() => {
+    if (!photo) return;
+    return () => URL.revokeObjectURL(photo.url);
+  }, [photo]);
+
+  function choose(file: File | undefined) {
     if (!file) return;
+    setPhoto({ file, url: URL.createObjectURL(file) });
+    void analyze(file);
+  }
+
+  async function analyze(file: File) {
     setError("");
     setBusy(true);
     try {
@@ -70,29 +83,47 @@ export function PhotoFlow({
         onSaved={onSaved}
       />
     );
-  if (busy) return <Loading label="Essen wird analysiert …" />;
+  if (busy)
+    return (
+      <>
+        {photo && <img className="photo-preview" src={photo.url} alt="" />}
+        <Loading label="Essen wird analysiert …" />
+      </>
+    );
 
   return (
     <div className="stack">
       {error && <Notice>{error}</Notice>}
+      {photo && (
+        <>
+          <img className="photo-preview" src={photo.url} alt="Dein Foto" />
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void analyze(photo.file)}
+          >
+            Nochmal versuchen
+          </button>
+        </>
+      )}
       <input
         ref={cameraInput}
         type="file"
         accept="image/*"
         capture="environment"
         hidden
-        onChange={(e) => handleFile(e.target.files?.[0])}
+        onChange={(e) => choose(e.target.files?.[0])}
       />
       <input
         ref={libraryInput}
         type="file"
         accept="image/*"
         hidden
-        onChange={(e) => handleFile(e.target.files?.[0])}
+        onChange={(e) => choose(e.target.files?.[0])}
       />
       <button
         type="button"
-        className="btn"
+        className={photo ? "btn btn-secondary" : "btn"}
         onClick={() => cameraInput.current?.click()}
       >
         <IconCamera size={19} />

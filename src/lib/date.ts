@@ -33,12 +33,22 @@ export function shortDate(key: string): string {
   return `${d}.${m}.`;
 }
 
-export function longDate(key: string): string {
-  return fromDateKey(key).toLocaleDateString("de-DE", {
-    weekday: "long",
+/** Titel eines Tages: was man sagen würde, das Datum steht darunter. */
+export function dayTitle(
+  key: string,
+  today: string = toDateKey(),
+): { title: string; date: string } {
+  const date = fromDateKey(key).toLocaleDateString("de-DE", {
     day: "numeric",
     month: "long",
   });
+  const weekday = fromDateKey(key).toLocaleDateString("de-DE", {
+    weekday: "long",
+  });
+  if (key === today) return { title: "Heute", date: `${weekday}, ${date}` };
+  if (key === shiftDays(today, -1))
+    return { title: "Gestern", date: `${weekday}, ${date}` };
+  return { title: weekday, date };
 }
 
 /** Uhrzeit eines Zeitstempels als „08:12". */
