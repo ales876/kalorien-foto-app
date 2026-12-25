@@ -159,10 +159,11 @@ export async function copyEntry(
  *  Tages, statt Dubletten anzulegen. Nicht angegebene Werte bleiben. */
 export async function upsertMeasurement(
   date: string,
-  values: { weightKg?: number; waistCm?: number },
+  values: { weightKg?: number; waistCm?: number; timestamp?: number },
   database: AppDatabase = db,
 ): Promise<void> {
-  const patch: Partial<BodyMeasurement> = { timestamp: Date.now() };
+  const timestamp = values.timestamp ?? Date.now();
+  const patch: Partial<BodyMeasurement> = { timestamp };
   if (values.weightKg !== undefined) patch.weightKg = values.weightKg;
   if (values.waistCm !== undefined) patch.waistCm = values.waistCm;
 
@@ -178,7 +179,7 @@ export async function upsertMeasurement(
         await database.measurements.add({
           date,
           ...patch,
-          timestamp: Date.now(),
+          timestamp,
         });
       }
     }),
@@ -190,6 +191,7 @@ export async function upsertActivity(
   date: string,
   kcal: number,
   database: AppDatabase = db,
+  timestamp: number = Date.now(),
 ): Promise<void> {
   await withRetry(() =>
     database.transaction("rw", database.activities, async () => {
@@ -200,10 +202,10 @@ export async function upsertActivity(
       if (existing?.id !== undefined) {
         await database.activities.update(existing.id, {
           kcal,
-          timestamp: Date.now(),
+          timestamp,
         });
       } else {
-        await database.activities.add({ date, kcal, timestamp: Date.now() });
+        await database.activities.add({ date, kcal, timestamp });
       }
     }),
   );

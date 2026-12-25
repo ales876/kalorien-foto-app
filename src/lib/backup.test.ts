@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { entryFingerprint, exportBackup, importBackup } from "./backup";
-import { createDatabase, type AppDatabase } from "./db";
+import {
+  createDatabase,
+  getSettings,
+  saveSettings,
+  type AppDatabase,
+} from "./db";
 
 const validEntry = {
   date: "2026-09-01",
@@ -45,6 +50,7 @@ describe("importBackup", () => {
       activities: 1,
       skipped: 1,
       invalid: 2,
+      settings: false,
     });
 
     const entries = await db.entries.toArray();
@@ -104,6 +110,86 @@ describe("exportBackup", () => {
     expect(backup.measurements).toEqual([]);
     expect(backup.activities).toEqual([]);
     expect(backup.version).toBeTypeOf("string");
+  });
+});
+
+describe("Sicherung und Rückspielen", () => {
+  const morning = new Date("2026-12-20T08:00:00").getTime();
+  const afternoon = new Date("2026-12-20T15:00:00").getTime();
+  const coffee = {
+    ...validEntry,
+    date: "2026-12-20",
+    name: "Cappuccino",
+    meal: "fruehstueck",
+    source: "manual",
+  } as const;
+
+  async function filled() {
+    const db = createDatabase(`test-${Math.random()}`);
+    await db.entries.bulkAdd([
+      { ...coffee, timestamp: morning },
+      { ...coffee, meal: "snack", timestamp: afternoon },
+    ]);
+    await db.measurements.add({
+      date: "2026-12-20",
+      weightKg: 81.4,
+      timestamp: morning,
+    });
+    await db.activities.add({
+      date: "2026-12-20",
+      kcal: 310,
+      timestamp: afternoon,
+    });
+    await saveSettings({ kcalGoal: 1800, heightCm: 185, apiKey: "geheim" }, db);
+    return db;
+  }
+
+  it("bringt alles auf ein leeres Gerät, auch zwei gleiche Kaffees", async () => {
+    const file = JSON.stringify(await exportBackup(await filled()));
+    expect(file).not.toContain("geheim");
+
+    const fresh = createDatabase(`test-${Math.random()}`);
+    const result = await importBackup(file, fresh);
+    expect(result).toMatchObject({ entries: 2, skipped: 0, settings: true });
+    expect((await fresh.entries.toArray()).map((e) => e.timestamp)).toEqual([
+      morning,
+      afternoon,
+    ]);
+    expect((await fresh.measurements.toArray())[0]?.timestamp).toBe(morning);
+    expect((await fresh.activities.toArray())[0]?.timestamp).toBe(afternoon);
+    expect(await getSettings(fresh)).toMatchObject({
+      kcalGoal: 1800,
+      heightCm: 185,
+      apiKey: "",
+    });
+
+    // Noch einmal einspielen ändert nichts.
+    expect(await importBackup(file, fresh)).toMatchObject({
+      entries: 0,
+      skipped: 2,
+      settings: false,
+    });
+  });
+
+  it("ergänzt genau den fehlenden von zwei gleichen", async () => {
+    const db = await filled();
+    const file = JSON.stringify(await exportBackup(db));
+    const first = await db.entries.toCollection().first();
+    await db.entries.delete(first?.id ?? 0);
+    expect((await importBackup(file, db)).entries).toBe(1);
+    expect((await db.entries.toArray()).map((e) => e.timestamp).sort()).toEqual(
+      [morning, afternoon],
+    );
+  });
+
+  it("lässt eigene Ziele stehen", async () => {
+    const file = JSON.stringify(await exportBackup(await filled()));
+    const db = createDatabase(`test-${Math.random()}`);
+    await saveSettings({ kcalGoal: 2100 }, db);
+    await importBackup(file, db);
+    const settings = await getSettings(db);
+    expect(settings.kcalGoal).toBe(2100);
+    expect(settings.heightCm).toBe(185);
   });
 });
 

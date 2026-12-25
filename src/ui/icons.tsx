@@ -61,6 +61,14 @@ function Outline({
 /* ---------- Navigation: gefüllt, je eigene Silhouette ---------- */
 
 /** Teller von oben — runde Silhouette, weißer Rand als Innendetail. */
+export function IconMinus(props: IconProps) {
+  return (
+    <Outline {...props} strokeWidth={2.6}>
+      <path d="M5.5 12h13" />
+    </Outline>
+  );
+}
+
 export function IconToday(props: IconProps) {
   return (
     <Filled {...props}>

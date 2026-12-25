@@ -77,6 +77,35 @@ export function searchHistoryEntries(
     });
 }
 
+/** Schon einmal unter diesem Barcode erfasst? Der eigene Eintrag geht dem
+ *  Produktindex vor: er kann berichtigt oder selbst angelegt sein. */
+export async function findHistoryByBarcode(
+  barcode: string,
+  database: AppDatabase = db,
+): Promise<NutritionCandidate | null> {
+  const entries = await database.entries
+    .where("barcode")
+    .equals(barcode)
+    .toArray();
+  const latest = entries.sort(
+    (a, b) => b.date.localeCompare(a.date) || b.timestamp - a.timestamp,
+  )[0];
+  if (!latest) return null;
+  const hit: NutritionCandidate = {
+    name: latest.name,
+    kcalPer100g: latest.kcalPer100g,
+    proteinPer100g: latest.proteinPer100g,
+    carbsPer100g: latest.carbsPer100g,
+    fatPer100g: latest.fatPer100g,
+    suggestedGrams: latest.grams,
+    source: "barcode",
+    barcode,
+    unit: latest.unit ?? "g",
+  };
+  if (latest.brand) hit.brand = latest.brand;
+  return hit;
+}
+
 export async function searchHistory(
   query: string,
   limit = 8,

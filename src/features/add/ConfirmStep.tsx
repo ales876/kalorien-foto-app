@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { addEntries } from "../../lib/db";
-import { parseNonNegative, toInputValue } from "../../lib/format";
+import { formatNumber, parseNonNegative, toInputValue } from "../../lib/format";
 import {
   candidateToEntry,
+  candidateUnit,
   guessMeal,
-  guessUnit,
   kcalFor,
 } from "../../lib/nutrition";
 import {
@@ -16,9 +16,15 @@ import {
 import { Notice } from "../../ui/Notice";
 import { Segmented } from "../../ui/Segmented";
 import { messageOf } from "../../lib/errors";
-import { NumberField } from "../../ui/NumberField";
+import { AmountField } from "../../ui/AmountField";
 
-const unitFor = (c: NutritionCandidate) => c.unit ?? guessUnit(c.name, c.brand);
+/** Anteile der vorgeschlagenen Menge. */
+const PORTIONS = [
+  { factor: 0.5, label: "½" },
+  { factor: 1, label: "1" },
+  { factor: 1.5, label: "1½" },
+  { factor: 2, label: "2" },
+];
 
 /** Letzter Schritt jeder Erfassung: Mahlzeit wählen (nach Uhrzeit
  *  vorbelegt), Gramm justieren, speichern. Gilt für alle Wege — auch für
@@ -48,7 +54,13 @@ export function ConfirmStep({
       sum + kcalFor(candidate.kcalPer100g, gramsAt(index)),
     0,
   );
-  const nothing = candidates.every((_, index) => gramsAt(index) === 0);
+  // Auf 0 gesetzte Zeilen werden nicht gespeichert, also auch nicht gezählt.
+  const count = candidates.filter((_, index) => gramsAt(index) > 0).length;
+  const nothing = count === 0;
+
+  function setGramsAt(index: number, value: string) {
+    setGrams((current) => current.map((g, i) => (i === index ? value : g)));
+  }
 
   async function save() {
     setSaving(true);
@@ -80,43 +92,67 @@ export function ConfirmStep({
         />
       </div>
 
-      <div className="card">
-        {candidates.map((candidate, index) => (
-          <div className="row" key={`${candidate.name}-${index}`}>
-            <div className="row-main">
-              <div className="row-title">
-                {candidate.name}
-                {candidate.confidence && (
-                  <span
-                    className={`badge badge-${candidate.confidence}`}
-                    style={{ marginLeft: 8 }}
-                  >
-                    {candidate.confidence}
-                  </span>
-                )}
+      <div className="confirm-list">
+        {candidates.map((candidate, index) => {
+          const unit = candidateUnit(candidate);
+          return (
+            <div
+              className="confirm-item"
+              key={`${candidate.name}-${index}`}
+              data-off={gramsAt(index) === 0}
+            >
+              <div className="confirm-head">
+                <div className="row-main">
+                  <div className="entry-title">{candidate.name}</div>
+                  <div className="row-sub">
+                    {candidate.brand ? `${candidate.brand} · ` : ""}
+                    {formatNumber(candidate.kcalPer100g)} kcal / 100 {unit}
+                    {candidate.confidence && (
+                      <span
+                        className={`badge badge-${candidate.confidence} confirm-badge`}
+                      >
+                        Schätzung: {candidate.confidence}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <span className="confirm-kcal">
+                  {formatNumber(kcalFor(candidate.kcalPer100g, gramsAt(index)))}{" "}
+                  kcal
+                </span>
               </div>
-              <div className="row-sub">
-                {candidate.brand ? `${candidate.brand} · ` : ""}
-                {Math.round(candidate.kcalPer100g)} kcal / 100{" "}
-                {unitFor(candidate)}
-              </div>
+              <AmountField
+                label={`Menge ${candidate.name}`}
+                unit={unit}
+                value={grams[index] ?? ""}
+                onChange={(value) => setGramsAt(index, value)}
+              />
+              {candidates.length === 1 && (
+                <div className="portions" role="group" aria-label="Portion">
+                  {PORTIONS.map(({ factor, label }) => {
+                    const amount = Math.round(
+                      candidate.suggestedGrams * factor,
+                    );
+                    return (
+                      <button
+                        type="button"
+                        key={factor}
+                        className="portion"
+                        aria-pressed={gramsAt(index) === amount}
+                        onClick={() => setGramsAt(index, toInputValue(amount))}
+                      >
+                        <b>{label}</b>
+                        <span>
+                          {formatNumber(amount)} {unit}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            <NumberField
-              className="input input-compact"
-              aria-label={`Menge ${candidate.name} in ${unitFor(candidate) === "ml" ? "Milliliter" : "Gramm"}`}
-              value={grams[index] ?? ""}
-              onChange={(wert) => {
-                const next = [...grams];
-                next[index] = wert;
-                setGrams(next);
-              }}
-            />
-            <span className="row-sub">{unitFor(candidate)}</span>
-            <span className="row-value">
-              {kcalFor(candidate.kcalPer100g, gramsAt(index))} kcal
-            </span>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {notes && <Notice kind="info">{notes}</Notice>}
@@ -130,9 +166,9 @@ export function ConfirmStep({
       >
         {saving
           ? "Speichern …"
-          : candidates.length > 1
-            ? `${candidates.length} Einträge, ${totalKcal} kcal zu ${mealLabel(meal)} hinzufügen`
-            : `${totalKcal} kcal zu ${mealLabel(meal)} hinzufügen`}
+          : count > 1
+            ? `${count} Einträge, ${formatNumber(totalKcal)} kcal zu ${mealLabel(meal)} hinzufügen`
+            : `${formatNumber(totalKcal)} kcal zu ${mealLabel(meal)} hinzufügen`}
       </button>
     </>
   );

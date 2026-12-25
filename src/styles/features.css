@@ -568,8 +568,7 @@
 
 .entry-editor-inner {
   padding-top: 12px;
-  /* Platz, damit die schwebende Werkzeugleiste keine Felder verdeckt. */
-  padding-bottom: 64px;
+  padding-bottom: 8px;
   animation: fade-in var(--dur-slow) var(--ease-out) both;
 }
 
@@ -603,15 +602,26 @@
   }
 }
 
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .entry-editor-sum {
-  text-align: right;
   font-variant-numeric: tabular-nums;
-  padding-bottom: 4px;
+}
+
+/* Platz, damit die schwebende Werkzeugleiste auch die letzte Zeile nicht
+   verdeckt. */
+body[data-editing="true"] .screen {
+  padding-bottom: 96px;
 }
 
 /* Alles andere tritt zurück, solange eine Zeile offen ist. */
 .screen[data-editing="true"] .hero > *,
 .screen[data-editing="true"] .macro-goals,
+.screen[data-editing="true"] .reminder,
 .screen[data-editing="true"] .station:not([data-has-editing="true"]),
 .station[data-has-editing="true"] .meal-header,
 .station[data-has-editing="true"] .entry-row:not([data-expanded="true"]) {
@@ -1084,10 +1094,18 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+  position: relative;
   transition:
     background var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
     transform var(--dur-base) var(--ease-spring);
+}
+
+/* Der Kreis bleibt klein, die Tippfläche nicht. */
+.pick-circle::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
 }
 
 .pick-circle[aria-pressed="true"] {
@@ -1125,4 +1143,256 @@
 
 .activity-editor .field {
   margin-bottom: 10px;
+}
+
+/* ---------- Tageskopf ---------- */
+
+.day-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.day-date {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.pill {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pill:active {
+  filter: brightness(0.95);
+}
+
+/* ---------- Backup-Erinnerung ---------- */
+
+.reminder {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: card-in var(--dur-base) var(--ease-out) both;
+}
+
+.reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.reminder-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.reminder-text strong {
+  font-weight: 600;
+}
+
+.reminder-text span {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink-secondary);
+}
+
+.reminder-save {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+.reminder .icon-btn {
+  margin-right: -10px;
+}
+
+.reminder .notice {
+  margin: 10px 0 0;
+}
+
+/* ---------- Menge mit Minus und Plus ---------- */
+
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 28px;
+  background: var(--amount-bg, var(--surface-sunken));
+}
+
+.amount-btn {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent-ink);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.amount-btn:active {
+  transform: scale(0.92);
+}
+
+.amount-value {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+}
+
+.amount-input {
+  width: 3.4em;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  outline: none;
+  text-align: right;
+  font: 600 26px/1.1 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-value:focus-within {
+  border-radius: 22px;
+  box-shadow: 0 0 0 2px var(--accent-ink);
+}
+
+.amount-unit {
+  min-width: 1.6em;
+  color: var(--ink-secondary);
+}
+
+/* ---------- Bestätigen ---------- */
+
+.confirm-list {
+  margin-bottom: 16px;
+}
+
+.confirm-item {
+  padding: 14px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.confirm-item[data-off="true"] .confirm-head {
+  opacity: 0.5;
+}
+
+.confirm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.confirm-kcal {
+  font: 600 20px/1.2 var(--font-serif);
+  white-space: nowrap;
+}
+
+.confirm-badge {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.portions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.portion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 4px;
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.portion b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.portion[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.photo-preview {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+/* ---------- Bearbeiten: seltene Felder ---------- */
+
+.details-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.details-toggle svg {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.details-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.details {
+  padding-top: 6px;
+  animation: fade-in var(--dur-base) var(--ease-out) both;
+}
+
+.entry-editor .amount {
+  --amount-bg: var(--surface-sunken);
+}
+
+.card-lead {
+  margin: -4px 0 12px;
+  color: var(--ink-secondary);
 }

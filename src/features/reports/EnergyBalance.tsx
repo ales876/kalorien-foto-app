@@ -24,8 +24,8 @@ export function EnergyBalance({ balance }: { balance: Balance | BalanceGap }) {
             <span className="balance-unit">kcal/Tag</span>
           </div>
           <p className="balance-lead">
-            Dein rechnerischer Erhaltungsbedarf — abgeleitet aus dem, was du
-            tatsächlich gegessen hast, und deiner Gewichtsentwicklung.
+            So viel hält dein Gewicht. Gemessen an deinem Essen und dem Trend
+            deiner Wiegungen.
           </p>
 
           <div className="balance-facts">
@@ -35,7 +35,7 @@ export function EnergyBalance({ balance }: { balance: Balance | BalanceGap }) {
               note={`an ${balance.loggedDays} Tagen`}
             />
             <Fact
-              label="Gewicht"
+              label="Gewichtstrend"
               value={`${formatSigned(balance.weightChange)} kg`}
               note={`in ${balance.days} Tagen`}
             />

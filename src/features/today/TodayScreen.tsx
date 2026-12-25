@@ -1,12 +1,14 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSettings } from "../../hooks/useSettings";
-import { longDate, shiftDays, toDateKey, weekOf } from "../../lib/date";
+import { dayTitle, shiftDays, toDateKey, weekOf } from "../../lib/date";
 import { db } from "../../lib/db";
 import { groupByDate, sumTotals } from "../../lib/nutrition";
 import type { Activity, BodyMeasurement, FoodEntry } from "../../lib/types";
 import { MacroGoals } from "../../ui/MacroGoals";
 import { Notice } from "../../ui/Notice";
+import { IconChevron } from "../../ui/icons";
+import { BackupReminder } from "./BackupReminder";
 import { DaySummary } from "./DaySummary";
 import { DayTimeline } from "./DayTimeline";
 import { EmptyDay } from "./EmptyDay";
@@ -101,7 +103,9 @@ export function TodayScreen({
   const byDate = groupByDate(weekEntries);
   const entries = byDate.get(dateKey) ?? [];
   const totals = sumTotals(entries);
-  const isToday = dateKey === toDateKey();
+  const today = toDateKey();
+  const isToday = dateKey === today;
+  const day = dayTitle(dateKey, today);
   const goal = settings?.kcalGoal ?? 2000;
 
   const dayStats: DayStat[] = week.map((date) => {
@@ -126,9 +130,22 @@ export function TodayScreen({
       onClick={collapseIfOutside}
     >
       <header className="hero hero-today">
-        <h1 className="hero-title" data-long={!isToday} aria-live="polite">
-          {isToday ? "Heute" : longDate(dateKey)}
-        </h1>
+        <div className="day-head">
+          <div aria-live="polite">
+            <h1 className="hero-title">{day.title}</h1>
+            <p className="day-date">{day.date}</p>
+          </div>
+          {!isToday && (
+            <button
+              type="button"
+              className="pill"
+              onClick={() => selectDate(today)}
+            >
+              Zu heute
+              <IconChevron size={15} />
+            </button>
+          )}
+        </div>
         <WeekStrip
           days={dayStats}
           selected={dateKey}
@@ -153,6 +170,8 @@ export function TodayScreen({
             fat: settings?.fatGoal ?? 0,
           }}
         />
+
+        {isToday && settings && <BackupReminder settings={settings} />}
 
         {entries.length === 0 &&
         !activity &&

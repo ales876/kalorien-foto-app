@@ -24,11 +24,14 @@ const tabIndex = (path: string) =>
 /** Bildschirmwechsel als Push wie in Things: der alte Screen gleitet
  *  hinaus, der neue kommt aus der Richtung, in der der Tab liegt. Läuft
  *  über die View-Transition-API; Browser ohne sie wechseln hart. */
-export function TabBar() {
+export function TabBar({ onToday }: { onToday: () => void }) {
   const location = useLocation();
 
   function rememberDirection(to: string) {
     const from = tabIndex(location.pathname);
+    // Noch einmal auf „Heute" tippen führt zum heutigen Tag, wie man es
+    // von iOS kennt.
+    if (to === "/heute" && from === tabIndex(to)) onToday();
     rememberNavDirection(tabIndex(to) < from ? "back" : "forward");
   }
 

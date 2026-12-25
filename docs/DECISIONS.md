@@ -29,9 +29,15 @@ Laufzeit: Suche → lokal, sonst live. Barcode → lokal, sonst live.
 Gewichtsverlauf zurück:
 
 ```
-Bilanz/Tag       = (Δkg × 7000) / Tage
+Bilanz/Tag       = Gewichtstrend/Tag × 7000
 Erhaltungsbedarf = Ø Aufnahme − Bilanz/Tag
 ```
+
+Der Trend ist der Median der Steigungen zwischen allen Wiegungspaaren
+(Theil-Sen). Vorher zählten nur erste und letzte Wiegung: Ein Kilo Wasser
+am letzten Tag verschob den Bedarf bei 14 Tagen um 500 kcal. Alternative
+wäre eine Ausgleichsgerade; auch sie zieht ein Ausreißer am Rand noch
+deutlich mit.
 
 Schutzgrenzen: mindestens zwei Wiegungen, 14 Tage, 10 erfasste Tage. Darunter
 wird benannt, was fehlt. Der laufende Tag ist ausgenommen, weil meist erst
@@ -142,7 +148,8 @@ Der Produktindex kennt keine Kategorien, deshalb erkennt `guessUnit()`
 Getränke am Namen (Milch, Drink, Saft, Kaffee, „0,5 l", …). Solche
 Einträge tragen `unit: "ml"`; Nährwerte gelten dann pro 100 ml, die
 Rechnung bleibt identisch. Bearbeiten zeigt die Einheit, ändert sie
-aber nicht — ein Fehlgriff wird über den Namen korrigiert.
+aber nicht — ein Fehlgriff wird über den Namen korrigiert. Über
+350 kcal je 100 gilt immer Gramm: „Vollmilch" ist dann Schokolade.
 
 ## 14. Standardwerte
 
@@ -163,7 +170,8 @@ Rendern weiter, was direkt die Fehlerseite auslöste. Deshalb:
 - Schreibzugriffe laufen über `withRetry()`: einmal neu öffnen, dann
   erneut versuchen.
 - Alle Live-Abfragen laufen über `useLiveData()`, das den Fehler fängt,
-  die Verbindung erneuert und notfalls beim letzten Wert bleibt.
+  die Verbindung erneuert, dreimal nachfasst und notfalls beim letzten
+  Wert derselben Abfrage bleibt.
 - `unhandledrejection` fängt Datenbank- und Nachladefehler global ab.
 - Die Fehlerseite bietet „Nochmal versuchen" ohne Neuladen und zeigt die
   Details aufklappbar; der letzte Fehler liegt zusätzlich im
@@ -255,6 +263,42 @@ Pastellfarben, es soll Spaß machen, die App zu öffnen".
 - **Kontraste** aller Schrift-Flächen-Paare prüft `tokens.test.ts` gegen
   WCAG AA, hell und dunkel. Neue Farben dort eintragen.
 - **Icon:** der Tagesring als Umlaufbahn auf Minze, mit kleinem Planeten.
+
+## 21. Schutz der Daten
+
+Alles liegt nur auf dem Gerät, eine Cloud ist nicht gewünscht. Deshalb:
+
+- Beim Start bittet die App um dauerhaften Speicher
+  (`navigator.storage.persist`). Ob das Gerät zustimmt, entscheidet es.
+- Nach 14 Tagen ohne Sicherung erinnert eine Karte auf „Heute", „Später"
+  schweigt drei Tage. Alternative wäre ein stiller Hinweis unter „Mehr",
+  den man aber nie sähe.
+- Gesichert wird über das Teilen-Menü („In Dateien sichern"), sonst als
+  Download. Abgebrochenes Teilen zählt nicht als Sicherung.
+- Die Datei enthält Einträge, Messungen, Aktivität, Ziele und
+  Körperdaten, **nie den API-Key**.
+- Beim Einspielen wird gezählt statt nur nachgesehen: Zwei gleiche
+  Kaffees am selben Tag bleiben zwei. Eigene Ziele werden nicht
+  überschrieben, nur Standardwerte.
+
+## 22. Der gewählte Tag gilt bis Mitternacht
+
+iOS hält die App über Nacht im Speicher. `useToday()` prüft um Mitternacht
+und bei jeder Rückkehr; am neuen Tag steht wieder „Heute" da. Ist der
+Erfassen-Dialog offen, bleibt es beim Tag, an dem er geöffnet wurde.
+
+## 23. Bedienung
+
+- **Menge** hat Minus und Plus mit glatten Schritten, beim Bestätigen
+  zusätzlich ½, 1, 1½ und 2 Portionen: seltener Tastatur.
+- **Bearbeiten** zeigt zuerst Menge und Mahlzeit, Name und Nährwerte
+  klappen auf.
+- **Vorschläge** fassen gleiche Namen zusammen, auch bei abweichenden
+  Nährwerten; die Suche zeigt weiter alle Fassungen.
+- **Protein über dem Ziel** wird nicht rot, dort ist mehr kein Fehler.
+- **Unbekannter Barcode:** selbst anlegen, der Barcode wird gemerkt. Eigene
+  Einträge gehen dem Produktindex vor.
+- **Foto:** bleibt nach einem Fehler für einen neuen Versuch stehen.
 
 ## Fallstricke
 

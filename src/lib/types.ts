@@ -107,6 +107,10 @@ export interface Settings {
   proteinGoal: number;
   carbsGoal: number;
   fatGoal: number;
+  /** Zeitpunkt der letzten Sicherung (Export oder Rückspielen). */
+  lastBackupAt?: number;
+  /** Bis dahin schweigt die Backup-Erinnerung. */
+  backupSnoozedUntil?: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

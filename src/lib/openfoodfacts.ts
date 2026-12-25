@@ -44,8 +44,10 @@ export class ProductNotFoundError extends Error {
 }
 
 export class MissingNutrimentsError extends Error {
+  readonly productName: string;
   constructor(productName: string) {
     super(`Für „${productName}" sind keine Nährwerte hinterlegt.`);
+    this.productName = productName;
   }
 }
 
@@ -87,7 +89,11 @@ export function toCandidate(
     fatPer100g: n.fat_100g ?? 0,
     suggestedGrams: 100,
     source,
-    unit: guessUnit(displayName(product), firstBrand(product) ?? ""),
+    unit: guessUnit(
+      displayName(product),
+      firstBrand(product) ?? "",
+      n["energy-kcal_100g"],
+    ),
   };
   const brand = firstBrand(product);
   if (brand) candidate.brand = brand;

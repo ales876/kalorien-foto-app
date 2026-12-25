@@ -15,6 +15,7 @@ export interface EnergyBalance {
   fromDate: string;
   toDate: string;
   days: number;
+  /** Änderung über den Zeitraum laut Trend, nicht erste gegen letzte. */
   weightChange: number;
   /** Durchschnittliche Aufnahme der erfassten Tage. */
   averageIntake: number;
@@ -36,10 +37,37 @@ export function isBalanceGap(
   return "reason" in value;
 }
 
+/** Tägliche Gewichtsänderung als Trend: der mittlere Wert (Median) der
+ *  Steigungen zwischen allen Wiegungspaaren (Theil-Sen). Ein einzelner
+ *  Ausreißer — ein Kilo Wasser nach salzigem Essen — verschiebt ihn kaum,
+ *  auch nicht am ersten oder letzten Tag. Bei zwei Wiegungen ist es genau
+ *  deren Differenz. */
+export function weightTrendPerDay(
+  weighings: readonly { date: string; weightKg: number }[],
+): number {
+  const start = weighings[0]?.date;
+  if (start === undefined) return 0;
+  const points = weighings.map((w) => ({
+    x: daysBetween(start, w.date),
+    y: w.weightKg,
+  }));
+  const slopes: number[] = [];
+  points.forEach((a, i) => {
+    for (const b of points.slice(i + 1))
+      if (b.x !== a.x) slopes.push((b.y - a.y) / (b.x - a.x));
+  });
+  slopes.sort((a, b) => a - b);
+  const middle = Math.floor(slopes.length / 2);
+  const upper = slopes[middle] ?? 0;
+  return slopes.length % 2 === 1
+    ? upper
+    : ((slopes[middle - 1] ?? upper) + upper) / 2;
+}
+
 /** Leitet den Erhaltungsbedarf aus tatsächlicher Aufnahme und
  *  Gewichtsverlauf ab, statt ihn aus Körperdaten zu schätzen:
  *
- *    Bilanz/Tag        = (Δkg × 7000) / Tage
+ *    Bilanz/Tag        = Gewichtstrend/Tag × 7000
  *    Erhaltungsbedarf  = Ø Aufnahme − Bilanz/Tag
  *
  *  Der laufende Tag bleibt außen vor — er ist meist erst halb erfasst.
@@ -91,8 +119,9 @@ export function computeEnergyBalance(
     totalIntake += sumTotals(dayEntries).kcal;
   const averageIntake = totalIntake / perDay.size;
 
-  const weightChange = last.weightKg - first.weightKg;
-  const dailyBalance = (weightChange * KCAL_PER_KG) / days;
+  const trend = weightTrendPerDay(weighings);
+  const weightChange = trend * days;
+  const dailyBalance = trend * KCAL_PER_KG;
 
   return {
     fromDate: first.date,

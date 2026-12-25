@@ -9,6 +9,7 @@ export function EmptyDay() {
         <IconToday size={72} />
       </div>
       <div className="empty-day-text">Noch nichts erfasst</div>
+      <p className="row-sub">Über das Plus unten rechts trägst du ein.</p>
     </section>
   );
 }

@@ -34,6 +34,23 @@ describe("rankSuggestions", () => {
     expect(morning[0]?.count).toBe(3);
   });
 
+  it("zeigt dasselbe Essen nur einmal, mit den jüngsten Werten", () => {
+    const result = rankSuggestions(
+      [
+        entry({ name: "Müsli", date: "2026-08-20", kcalPer100g: 381 }),
+        entry({ name: "müsli", date: "2026-09-01", kcalPer100g: 417 }),
+        entry({ name: "Müsli", brand: "Seitenbacher", date: "2026-08-30" }),
+      ],
+      "fruehstueck",
+      today,
+    );
+    expect(result).toHaveLength(2);
+    expect(result.find((s) => !s.brand)).toMatchObject({
+      kcalPer100g: 417,
+      count: 2,
+    });
+  });
+
   it("lässt heutige Einträge und Tagessummen aus", () => {
     const entries = [
       entry({ name: "Heute schon", date: today }),

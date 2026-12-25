@@ -14,7 +14,8 @@ export interface MacroGoalValues {
 }
 
 /** Makros als Fortschritt gegen die Tagesziele: je Nährstoff eine Karte
- *  mit Name, Zahl und Balken. Über dem Ziel färbt er sich rot. */
+ *  mit Name, Zahl und Balken. Über dem Ziel färbt er sich rot —
+ *  außer bei Protein, dort ist mehr kein Fehler. */
 export function MacroGoals({
   totals,
   goals,
@@ -29,7 +30,11 @@ export function MacroGoals({
         const goal = goals[macro.key];
         const ratio = goal > 0 ? value / goal : 0;
         return (
-          <div className="macro-goal" key={macro.key} data-over={ratio > 1.05}>
+          <div
+            className="macro-goal"
+            key={macro.key}
+            data-over={macro.key !== "protein" && ratio > 1.05}
+          >
             <span className="macro-goal-label" aria-hidden="true">
               {macro.label}
             </span>

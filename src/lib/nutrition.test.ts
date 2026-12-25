@@ -5,6 +5,7 @@ import {
   groupByDate,
   guessMeal,
   guessUnit,
+  unitOf,
   kcalFor,
   sumTotals,
 } from "./nutrition";
@@ -84,6 +85,14 @@ describe("guessMeal", () => {
 });
 
 describe("guessUnit", () => {
+  it("hält Schokolade und Pulver nicht für Getränke", () => {
+    expect(guessUnit("Ritter Sport Vollmilch", "", 540)).toBe("g");
+    expect(guessUnit("Milch-Schnitte", "Ferrero", 421)).toBe("g");
+    expect(guessUnit("Frische Vollmilch 3,5 %", "", 65)).toBe("ml");
+    expect(unitOf({ unit: "ml", kcalPer100g: 540 })).toBe("g");
+    expect(unitOf({ unit: "ml", kcalPer100g: 65 })).toBe("ml");
+  });
+
   it("erkennt Getränke am Namen", () => {
     expect(guessUnit("Hafermilch Kakao", "Oatly")).toBe("ml");
     expect(guessUnit("Skyr Natur", "Arla")).toBe("g");

@@ -1,5 +1,6 @@
+import { createDatabase } from "./db";
 import { describe, expect, it } from "vitest";
-import { searchHistoryEntries } from "./history";
+import { findHistoryByBarcode, searchHistoryEntries } from "./history";
 import type { FoodEntry } from "./types";
 
 function entry(
@@ -56,5 +57,34 @@ describe("searchHistoryEntries", () => {
 
   it("verlangt zwei Zeichen", () => {
     expect(searchHistoryEntries(entries, "s")).toEqual([]);
+  });
+});
+
+describe("findHistoryByBarcode", () => {
+  it("findet das selbst angelegte Produkt mit der letzten Menge", async () => {
+    const db = createDatabase(`test-${Math.random()}`);
+    const own: FoodEntry = {
+      date: "2026-12-20",
+      timestamp: 1,
+      meal: "snack",
+      name: "Hofladen-Müsli",
+      grams: 60,
+      kcalPer100g: 410,
+      proteinPer100g: 10,
+      carbsPer100g: 60,
+      fatPer100g: 12,
+      source: "manual",
+      barcode: "4000000000001",
+    };
+    await db.entries.bulkAdd([
+      own,
+      { ...own, date: "2026-12-22", timestamp: 2, grams: 80 },
+    ]);
+    expect(await findHistoryByBarcode("4000000000001", db)).toMatchObject({
+      name: "Hofladen-Müsli",
+      suggestedGrams: 80,
+      barcode: "4000000000001",
+    });
+    expect(await findHistoryByBarcode("4000000000002", db)).toBeNull();
   });
 });

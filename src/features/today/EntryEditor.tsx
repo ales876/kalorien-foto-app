@@ -2,11 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatDateKey, shiftDays, toDateKey } from "../../lib/date";
 import { copyEntry, deleteEntry, updateEntry } from "../../lib/db";
-import { parseNonNegative, toInputValue } from "../../lib/format";
+import { formatNumber, parseNonNegative, toInputValue } from "../../lib/format";
 import { kcalFor, unitOf } from "../../lib/nutrition";
 import { MEALS, type FoodEntry, type Meal } from "../../lib/types";
+import { AmountField } from "../../ui/AmountField";
 import { Segmented } from "../../ui/Segmented";
-import { IconCheck, IconCopy, IconMove, IconTrash } from "../../ui/icons";
+import {
+  IconCheck,
+  IconChevron,
+  IconCopy,
+  IconMove,
+  IconTrash,
+} from "../../ui/icons";
 import { MEAL_ICONS } from "../../ui/mealIcons";
 import { NumberField } from "../../ui/NumberField";
 
@@ -39,6 +46,7 @@ export function EntryEditor({
     carbsPer100g: toInputValue(entry.carbsPer100g),
     fatPer100g: toInputValue(entry.fatPer100g),
   });
+  const [details, setDetails] = useState(false);
   const [menu, setMenu] = useState<"none" | "delete" | "move" | "copy">("none");
 
   const gramsValue = parseNonNegative(grams);
@@ -120,34 +128,24 @@ export function EntryEditor({
 
   return (
     <div className="entry-editor-inner">
-      <div className="split">
-        <div className="field">
-          <label className="field-label" htmlFor={field("name")}>
-            Name
-          </label>
-          <input
-            id={field("name")}
-            className="input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-        <div className="field" style={{ flex: "0 0 96px" }}>
-          <label className="field-label" htmlFor={field("grams")}>
-            Menge ({unitOf(entry)})
-          </label>
-          <NumberField id={field("grams")} value={grams} onChange={setGrams} />
-        </div>
-      </div>
       <div className="field">
-        <label className="field-label" htmlFor={field("brand")}>
-          Marke
-        </label>
-        <input
-          id={field("brand")}
-          className="input"
-          value={brand}
-          onChange={(e) => setBrand(e.target.value)}
+        <div className="label-row">
+          <label className="field-label" htmlFor={field("grams")}>
+            Menge
+          </label>
+          <div className="row-sub entry-editor-sum">
+            {valid
+              ? gramsValue === entry.grams && kcalValue === entry.kcalPer100g
+                ? ""
+                : `Neu: ${formatNumber(kcalFor(kcalValue, gramsValue))} kcal`
+              : "Name, Menge und kcal werden gebraucht"}
+          </div>
+        </div>
+        <AmountField
+          id={field("grams")}
+          unit={unitOf(entry)}
+          value={grams}
+          onChange={setGrams}
         />
       </div>
       <div className="field">
@@ -159,32 +157,66 @@ export function EntryEditor({
           onChange={setMeal}
         />
       </div>
-      <div className="field">
-        <span className="field-label">Nährwerte pro 100 g</span>
-        <div className="per100-grid">
-          {PER100_FIELDS.map((f) => (
-            <div className="field" key={f.key}>
-              <label
-                className="field-label"
-                htmlFor={field(f.key)}
-                style={{ textAlign: "center" }}
-              >
-                {f.label}
-              </label>
-              <NumberField
-                id={field(f.key)}
-                value={per100[f.key]}
-                onChange={(wert) => setPer100({ ...per100, [f.key]: wert })}
-              />
+
+      {/* Menge und Mahlzeit ändert man oft, Name und Nährwerte selten. */}
+      <button
+        type="button"
+        className="details-toggle"
+        aria-expanded={details}
+        onClick={() => setDetails(!details)}
+      >
+        Name und Nährwerte
+        <IconChevron size={16} />
+      </button>
+      {details && (
+        <div className="details">
+          <div className="field">
+            <label className="field-label" htmlFor={field("name")}>
+              Name
+            </label>
+            <input
+              id={field("name")}
+              className="input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label className="field-label" htmlFor={field("brand")}>
+              Marke
+            </label>
+            <input
+              id={field("brand")}
+              className="input"
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <span className="field-label">
+              Nährwerte pro 100 {unitOf(entry)}
+            </span>
+            <div className="per100-grid">
+              {PER100_FIELDS.map((f) => (
+                <div className="field" key={f.key}>
+                  <label
+                    className="field-label"
+                    htmlFor={field(f.key)}
+                    style={{ textAlign: "center" }}
+                  >
+                    {f.label}
+                  </label>
+                  <NumberField
+                    id={field(f.key)}
+                    value={per100[f.key]}
+                    onChange={(wert) => setPer100({ ...per100, [f.key]: wert })}
+                  />
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
-      <div className="row-sub entry-editor-sum">
-        {valid
-          ? `${kcalFor(kcalValue, gramsValue)} kcal`
-          : "Name, Menge und kcal werden gebraucht"}
-      </div>
+      )}
 
       {/* Werkzeugleiste und Menü hängen am Fenster, nicht an der Zeile:
           die Tages- und Zeilenanimationen setzen `transform`, und darin

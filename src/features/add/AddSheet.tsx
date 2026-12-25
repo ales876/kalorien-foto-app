@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from "react";
-import { formatDateKey, toDateKey } from "../../lib/date";
+import { dayTitle, toDateKey } from "../../lib/date";
 import { withReloadOnFailure } from "../../lib/lazyImport";
 import { guessMeal } from "../../lib/nutrition";
 import type { Suggestion } from "../../lib/suggestions";
@@ -124,7 +124,11 @@ function AddFlow({
     go("quick");
   }
 
-  const dateLabel = date === toDateKey() ? "" : formatDateKey(date).slice(0, 6);
+  const day = dayTitle(date);
+  const dateLabel =
+    date === toDateKey()
+      ? ""
+      : `für ${day.title === "Gestern" ? "gestern" : `${day.title}, ${day.date}`}`;
   const subtitle = [mode === "choose" ? "" : TITLES[mode], dateLabel]
     .filter(Boolean)
     .join(" · ");
